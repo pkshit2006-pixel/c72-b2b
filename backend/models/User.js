@@ -13,6 +13,12 @@ const userSchema = new mongoose.Schema({
 
   role: { type: String, default: "user" },
 
+  // Phase 1 Additional Fields
+  avatar: { type: String, default: "" },
+  resetPasswordToken: String,
+  resetPasswordExpire: Date,
+  refreshToken: String,
+
 }, { timestamps: true });
 
 module.exports = mongoose.model("User", userSchema);

@@ -12,7 +12,7 @@ exports.protect = (req, res, next) => {
     }
 
     if (!token) {
-      return res.status(401).json({ message: "Not authorized, no token" });
+      return res.status(401).json({ success: false, message: "Not authorized, no token", errors: ["Not authorized, no token"] });
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -20,6 +20,6 @@ exports.protect = (req, res, next) => {
     req.user = decoded;
     next();
   } catch (error) {
-    return res.status(401).json({ message: "Token invalid or expired" });
+    return res.status(401).json({ success: false, message: "Token invalid or expired", errors: ["Token invalid or expired"] });
   }
 };

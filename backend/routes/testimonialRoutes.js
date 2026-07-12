@@ -1,17 +1,38 @@
 const express = require("express");
 const router = express.Router();
-const testimonialController = require("../controllers/testimonialController");
-// const authMiddleware = require("../middleware/authMiddleware"); // Optional based on current setup
 
-// Public Endpoints
-router.get("/public", testimonialController.getPublicTestimonials);
-router.get("/homepage", testimonialController.getHomepageTestimonials);
+const {
+  getTestimonials,
+  getTestimonialById,
+  createTestimonial,
+  updateTestimonial,
+  deleteTestimonial,
+  getPublicTestimonials,
+  getHomepageTestimonials
+} = require("../controllers/TestimonialController");
 
-// Admin / Standard Endpoints
-router.get("/", testimonialController.getTestimonials);
-router.get("/:id", testimonialController.getTestimonialById);
-router.post("/", testimonialController.createTestimonial);
-router.put("/:id", testimonialController.updateTestimonial);
-router.delete("/:id", testimonialController.deleteTestimonial);
+const { protect } = require("../middleware/authMiddleware");
+const { adminOnly } = require("../middleware/adminMiddleware");
+const { validateTestimonial, checkTestimonialValidation } = require("../middleware/testimonialValidation");
+
+// ==============================
+// PUBLIC ENDPOINTS
+// ==============================
+router.get("/public", getPublicTestimonials);
+router.get("/homepage", getHomepageTestimonials);
+
+// ==============================
+// ADMIN / STANDARD ENDPOINTS
+// ==============================
+// Note: Frontend getTestimonials() does not currently pass token, keeping unprotected for backward compatibility
+router.get("/", getTestimonials);
+
+// Must be below specific paths like /public
+router.get("/:id", getTestimonialById);
+
+// Protected Admin Actions
+router.post("/", protect, adminOnly, validateTestimonial, checkTestimonialValidation, createTestimonial);
+router.put("/:id", protect, adminOnly, validateTestimonial, checkTestimonialValidation, updateTestimonial);
+router.delete("/:id", protect, adminOnly, deleteTestimonial);
 
 module.exports = router;

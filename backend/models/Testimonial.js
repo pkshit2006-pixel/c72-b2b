@@ -1,7 +1,9 @@
 const mongoose = require("mongoose");
+const slugify = require("slugify");
 
 const testimonialSchema = new mongoose.Schema(
   {
+    // Author Info
     customerName: {
       type: String,
       required: true,
@@ -20,10 +22,18 @@ const testimonialSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+
+    // Relationships
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
     serviceId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Service",
     },
+
+    // Content
     rating: {
       type: Number,
       required: true,
@@ -32,31 +42,57 @@ const testimonialSchema = new mongoose.Schema(
     },
     shortQuote: {
       en: { type: String, required: true, maxlength: 150 },
-      mr: { type: String, maxlength: 150 }
+      mr: { type: String, maxlength: 150, default: "" }
     },
     fullStory: {
-      en: { type: String },
-      mr: { type: String }
+      en: { type: String, default: "" },
+      mr: { type: String, default: "" }
     },
     resultTitle: {
-      en: { type: String },
-      mr: { type: String }
+      en: { type: String, default: "" },
+      mr: { type: String, default: "" }
     },
     resultDescription: {
-      en: { type: String },
-      mr: { type: String }
+      en: { type: String, default: "" },
+      mr: { type: String, default: "" }
     },
+
+    // Advanced Content
+    slug: {
+      type: String,
+      unique: true,
+      index: true,
+    },
+    tags: {
+      type: [String],
+      default: [],
+    },
+    beforeAfterMetrics: {
+      metricName: { type: String, default: "" },
+      beforeValue: { type: String, default: "" },
+      afterValue: { type: String, default: "" },
+    },
+    seoMetadata: {
+      title: { type: String, default: "" },
+      description: { type: String, default: "" },
+      keywords: { type: String, default: "" },
+    },
+
+    // Visibility & Flags
     published: {
       type: Boolean,
       default: false,
+      index: true,
     },
     showOnHomepage: {
       type: Boolean,
       default: true,
+      index: true,
     },
     featured: {
       type: Boolean,
       default: false,
+      index: true,
     },
     allowPublicView: {
       type: Boolean,
@@ -65,9 +101,29 @@ const testimonialSchema = new mongoose.Schema(
     displayOrder: {
       type: Number,
       default: 0,
+      index: true,
+    },
+    
+    // Soft Delete
+    isDeleted: {
+      type: Boolean,
+      default: false,
+      index: true,
     },
   },
   { timestamps: true }
 );
+
+// Auto-generate slug before saving if not present
+testimonialSchema.pre("save", function (next) {
+  if (!this.slug && this.businessName) {
+    const baseSlug = `${this.businessName} success story`;
+    this.slug = slugify(baseSlug, { lower: true, strict: true }) + "-" + Math.floor(Math.random() * 10000);
+  }
+  next();
+});
+
+// Text index for search
+testimonialSchema.index({ "customerName": "text", "businessName": "text", "shortQuote.en": "text" });
 
 module.exports = mongoose.model("Testimonial", testimonialSchema);
