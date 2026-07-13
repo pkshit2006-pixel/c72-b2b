@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { getPublicTestimonials } from '../api/testimonialApi';
 import { useTranslation, getLocalizedValue } from '../i18n';
 import LanguageToggle from '../components/LanguageToggle';
@@ -23,9 +23,6 @@ export default function SuccessStories() {
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState(true);
   const { t, language } = useTranslation();
-  const location = useLocation();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const isActive = (path) => location.pathname === path;
 
   useEffect(() => {
     const fetchStories = async () => {

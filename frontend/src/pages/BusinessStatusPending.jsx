@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from '../i18n';
 import api from '../api/axios';
 import LanguageToggle from '../components/LanguageToggle';
@@ -7,9 +7,7 @@ import PublicNavbar from '../components/layout/PublicNavbar';
 
 export default function BusinessStatusPending() {
   const { t } = useTranslation();
-  const location = useLocation();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const isActive = (path) => location.pathname === path;
+  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
 

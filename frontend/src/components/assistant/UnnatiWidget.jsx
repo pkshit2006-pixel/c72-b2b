@@ -15,19 +15,15 @@ export default function UnnatiWidget() {
   // Tooltip logic
   useEffect(() => {
     if (isHiddenRoute || isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShowTooltip(false);
       return;
     }
 
-    const tooltips = [
-      "Need help finding the right service?",
-      "Looking to grow your business?",
-      "Can I help you explore LocalBoost?"
-    ];
+
 
     const interval = setInterval(() => {
-      // Pick random tooltip
-      const randomMsg = tooltips[Math.floor(Math.random() * tooltips.length)];
+      // Pick random tooltip (logic removed as unused)
       // Set text via DOM or state if we wanted, but let's just use state for visibility and maybe static text.
       // For simplicity we just use one generic or update state.
       // We'll keep it simple: just show it.

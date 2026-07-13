@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+
 import { getMyNotifications, getUnreadCount, markAsRead, markAllAsRead } from '../../api/notificationApi';
 
 export default function NotificationDrawer() {
@@ -8,7 +8,6 @@ export default function NotificationDrawer() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const drawerRef = useRef(null);
-  const navigate = useNavigate();
 
   const fetchUnreadCount = async () => {
     try {

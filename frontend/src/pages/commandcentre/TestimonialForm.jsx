@@ -101,11 +101,15 @@ export default function TestimonialForm() {
     }
   };
 
-  const handleDelete = async () => {
-    if (!window.confirm("Are you sure you want to delete this testimonial?")) return;
+  const handleDeleteClick = () => {
+    setModalState({ isOpen: true });
+  };
+
+  const handleConfirmDelete = async () => {
     try {
       const token = localStorage.getItem('token');
       await deleteTestimonial(id, token);
+      setModalState({ isOpen: false });
       navigate('/admin/commandcentre/testimonials');
     } catch (err) {
       console.error("Delete failed:", err);

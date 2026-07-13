@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link, useLocation } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { getServiceById, getServices } from '../api/serviceApi';
 import { useTranslation, getLocalizedValue } from '../i18n';
 import formatCurrency from '../utils/formatCurrency';
@@ -13,9 +13,6 @@ export default function ServiceDetail() {
   const [relatedServices, setRelatedServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const { t, language } = useTranslation();
-  const location = useLocation();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const isActive = (path) => location.pathname === path;
 
   useEffect(() => {
     const fetchData = async () => {

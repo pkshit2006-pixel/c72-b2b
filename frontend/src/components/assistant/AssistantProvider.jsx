@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { INITIAL_MESSAGE, QUICK_ACTIONS, FLOWS } from './assistantConfig';
 import { useNavigate } from 'react-router-dom';

@@ -174,7 +174,6 @@ function TemplatesTab({ templates, fetchTemplates }) {
 // ─── Tab 2: Campaigns ─────────────────────────────────────────────────────────
 
 function CampaignsTab({ campaigns }) {
-  const navigate = useNavigate();
   return (
     <div className="bg-surface-container-lowest rounded-[20px] shadow-[0_12px_40px_rgba(27,42,94,0.10)] overflow-hidden border border-primary/5">
       <div className="p-8 border-b border-surface-container flex justify-between items-center bg-white">

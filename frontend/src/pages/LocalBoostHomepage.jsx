@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation, getLocalizedValue } from '../i18n';
 import usePageCMS from '../hooks/usePageCMS';
 import useSEO from '../hooks/useSEO';
@@ -15,14 +15,11 @@ export default function LocalBoostHomepage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const { t, language } = useTranslation();
-  const location = useLocation();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const isActive = (path) => location.pathname === path;
   const [services, setServices] = useState([]);
   const [loadingServices, setLoadingServices] = useState(true);
   const [testimonials, setTestimonials] = useState([]);
   const [loadingTestimonials, setLoadingTestimonials] = useState(true);
-  const { cmsData, loading: cmsLoading } = usePageCMS('home');
+  const { cmsData } = usePageCMS('home');
   useSEO(cmsData?.seo);
 
   const getSection = (id) => cmsData?.sections?.find(s => s.sectionId === id);
@@ -109,6 +106,7 @@ export default function LocalBoostHomepage() {
       }
     }, 4000);
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isHovered]);
 
   return (

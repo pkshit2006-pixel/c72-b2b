@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
-import { useTranslation } from "../i18n";
+
 
 export default function AccessDenied() {
-  const { t } = useTranslation();
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-surface px-4">

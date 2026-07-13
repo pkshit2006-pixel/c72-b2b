@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../i18n";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
-import { getServices } from "../api/serviceApi";
-import { getLocalizedValue } from "../i18n";
+
 
 export default function UserDashboard() {
   const navigate = useNavigate();
@@ -12,29 +11,29 @@ export default function UserDashboard() {
   const { t } = useTranslation();
 
   const [dashboardData, setDashboardData] = useState({ loading: true, data: null, error: null });
-  const [services, setServices] = useState([]);
-  const { language } = useTranslation();
 
   useEffect(() => {
     const fetchDashboard = async () => {
       try {
-        const [dashRes, servRes] = await Promise.all([
-          api.get('/business/dashboard'),
-          getServices()
-        ]);
+        const dashRes = await api.get('/business/dashboard');
         const d = dashRes.data.data;
         if (d.status === 'pending_review') {
           navigate('/business-status');
           return;
         }
         setDashboardData({ loading: false, data: d, error: null });
-        setServices(servRes.filter(s => s.isActive).slice(0, 6));
       } catch (err) {
         setDashboardData({ loading: false, data: null, error: err.message });
       }
     };
     fetchDashboard();
   }, [navigate]);
+
+  useEffect(() => {
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (storedUser) setUser(storedUser);
+  }, []);
 
   if (dashboardData.loading) {
     return (
@@ -47,10 +46,7 @@ export default function UserDashboard() {
   const { hasBusiness, business } = dashboardData.data || {};
 
 
-  useEffect(() => {
-    const storedUser = JSON.parse(localStorage.getItem("user"));
-    if (storedUser) setUser(storedUser);
-  }, []);
+
 
   const handleLogout = () => {
     localStorage.clear();

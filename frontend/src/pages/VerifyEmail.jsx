@@ -26,6 +26,7 @@ export default function VerifyEmail() {
         }, 2000);
 
       } catch (err) {
+        console.error(err);
         setStatus("error");
       }
     };

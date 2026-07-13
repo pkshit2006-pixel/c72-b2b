@@ -50,12 +50,17 @@ export default function Testimonials() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this testimonial?")) return;
+  const handleDeleteClick = (id) => {
+    setModalState({ isOpen: true, id });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!modalState.id) return;
     try {
       const token = localStorage.getItem('token');
-      await deleteTestimonial(id, token);
-      setTestimonials(prev => prev.filter(t => t._id !== id));
+      await deleteTestimonial(modalState.id, token);
+      setTestimonials(prev => prev.filter(t => t._id !== modalState.id));
+      setModalState({ isOpen: false, id: null });
     } catch (err) {
       console.error("Delete failed:", err);
       alert("Failed to delete.");

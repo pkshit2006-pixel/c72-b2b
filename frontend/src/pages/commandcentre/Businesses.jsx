@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../api/axios';
-import { useTranslation } from '../../i18n';
+
 import ConfirmModal from '../../components/common/ConfirmModal';
 
 const statusColor = (status) => {
@@ -14,7 +14,7 @@ const statusColor = (status) => {
 const formatStatus = (s) => s ? s.replace('_', ' ').toUpperCase() : 'UNKNOWN';
 
 export default function Businesses() {
-  const { t } = useTranslation();
+
   const [businesses, setBusinesses] = useState([]);
   const [stats, setStats] = useState(null);
   const [selected, setSelected] = useState(null);

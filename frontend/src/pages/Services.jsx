@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { getServices } from '../api/serviceApi';
 import { useTranslation, getLocalizedValue } from '../i18n';
 import formatCurrency from '../utils/formatCurrency';
@@ -13,9 +13,6 @@ export default function Services() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const { t, language } = useTranslation();
-  const location = useLocation();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const isActive = (path) => location.pathname === path;
 
   useEffect(() => {
     const fetchServices = async () => {

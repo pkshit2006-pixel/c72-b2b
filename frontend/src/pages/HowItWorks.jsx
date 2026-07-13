@@ -1,27 +1,13 @@
-import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { useTranslation } from '../i18n';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import LanguageToggle from '../components/LanguageToggle';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import usePageCMS from '../hooks/usePageCMS';
+import useSEO from '../hooks/useSEO';
 
 export default function HowItWorks() {
-  const { t } = useTranslation();
-  const location = useLocation();
-  const { cmsData, loading: cmsLoading } = usePageCMS('how-it-works');
+  const { cmsData } = usePageCMS('how-it-works');
   useSEO(cmsData?.seo);
-
-  const getSection = (id) => cmsData?.sections?.find(s => s.sectionId === id);
-  const getVal = (sectionId, field, fallback) => {
-    if (!cmsData) return fallback;
-    const s = getSection(sectionId);
-    if (!s || !s[field]) return fallback;
-    const val = getLocalizedValue(s[field], language);
-    return val || fallback;
-  };
-
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  const isActive = (path) => location.pathname === path;
 
   return (
     <div className="bg-surface font-ui text-on-surface min-h-screen flex flex-col">

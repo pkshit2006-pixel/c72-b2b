@@ -43,6 +43,7 @@ export default function Analytics() {
 
   useEffect(() => {
     fetchAllAnalytics();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [period]);
 
   const handleExport = async (format) => {
