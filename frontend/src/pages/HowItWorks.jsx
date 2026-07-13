@@ -2,10 +2,23 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from '../i18n';
 import LanguageToggle from '../components/LanguageToggle';
+import PublicNavbar from '../components/layout/PublicNavbar';
 
 export default function HowItWorks() {
   const { t } = useTranslation();
   const location = useLocation();
+  const { cmsData, loading: cmsLoading } = usePageCMS('how-it-works');
+  useSEO(cmsData?.seo);
+
+  const getSection = (id) => cmsData?.sections?.find(s => s.sectionId === id);
+  const getVal = (sectionId, field, fallback) => {
+    if (!cmsData) return fallback;
+    const s = getSection(sectionId);
+    if (!s || !s[field]) return fallback;
+    const val = getLocalizedValue(s[field], language);
+    return val || fallback;
+  };
+
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const isActive = (path) => location.pathname === path;
@@ -15,44 +28,7 @@ export default function HowItWorks() {
       <title>How LocalBoost Works</title>
 
       {/* Top Navigation Shell */}
-      <nav className="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#1B2A5E]/80 backdrop-blur-md shadow-sm dark:shadow-none">
-        <div className="max-w-7xl mx-auto px-8 py-4 flex justify-between items-center">
-          <Link to="/" className="font-['Bricolage_Grotesque'] text-2xl font-extrabold text-[#1B2A5E] dark:text-white">LocalBoost</Link>
-          
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-8 font-ui text-sm font-medium tracking-tight">
-            <Link to="/services" className={`${isActive('/services') ? 'text-[#1DB887]' : 'text-[#1B2A5E] dark:text-slate-300'} hover:text-[#1DB887] transition-colors`}>{t("navbar.services")}</Link>
-            <Link to="/how-it-works" className={`${isActive('/how-it-works') ? 'text-[#1DB887]' : 'text-[#1B2A5E] dark:text-slate-300'} hover:text-[#1DB887] transition-colors`}>{t("navbar.howItWorks")}</Link>
-            <Link to="/about" className={`${isActive('/about') ? 'text-[#1DB887]' : 'text-[#1B2A5E] dark:text-slate-300'} hover:text-[#1DB887] transition-colors`}>{t("navbar.about")}</Link>
-          </div>
-          
-          <div className="hidden md:flex items-center space-x-4 font-ui text-sm">
-            <LanguageToggle className="border-[#1B2A5E]/15 text-[#1B2A5E]" />
-            <Link to="/sign-in" className="text-[#1B2A5E] dark:text-white font-medium hover:opacity-80 transition-all duration-200 active:scale-95">{t("common.signIn")}</Link>
-            <Link to="/business-setup" className="bg-[#1B2A5E] text-white px-6 py-2.5 rounded-[10px] font-bold hover:opacity-90 transition-all duration-200 active:scale-95 shadow-lg">{t("common.getStarted")}</Link>
-          </div>
-
-          {/* Mobile Hamburger Toggle */}
-          <div className="md:hidden flex items-center space-x-4">
-            <LanguageToggle className="border-[#1B2A5E]/15 text-[#1B2A5E]" />
-            <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="text-[#1B2A5E] dark:text-white focus:outline-none">
-              <span className="material-symbols-outlined text-2xl">{isMobileMenuOpen ? 'close' : 'menu'}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Menu Dropdown */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden bg-white dark:bg-[#1B2A5E] shadow-xl absolute top-full left-0 w-full border-t border-primary/5 py-4 px-8 flex flex-col space-y-4">
-            <Link to="/services" onClick={() => setIsMobileMenuOpen(false)} className={`${isActive('/services') ? 'text-[#1DB887]' : 'text-[#1B2A5E] dark:text-slate-300'} font-medium`}>{t("navbar.services")}</Link>
-            <Link to="/how-it-works" onClick={() => setIsMobileMenuOpen(false)} className={`${isActive('/how-it-works') ? 'text-[#1DB887]' : 'text-[#1B2A5E] dark:text-slate-300'} font-medium`}>{t("navbar.howItWorks")}</Link>
-            <Link to="/about" onClick={() => setIsMobileMenuOpen(false)} className={`${isActive('/about') ? 'text-[#1DB887]' : 'text-[#1B2A5E] dark:text-slate-300'} font-medium`}>{t("navbar.about")}</Link>
-            <hr className="border-primary/5" />
-            <Link to="/sign-in" onClick={() => setIsMobileMenuOpen(false)} className="text-[#1B2A5E] dark:text-white font-medium">{t("common.signIn")}</Link>
-            <Link to="/business-setup" onClick={() => setIsMobileMenuOpen(false)} className="bg-[#1B2A5E] text-white px-6 py-3 rounded-[10px] font-bold text-center">{t("common.getStarted")}</Link>
-          </div>
-        )}
-      </nav>
+      <PublicNavbar />
 
       {/* SECTION 1: Hero */}
       <section className="relative pt-40 pb-24 bg-surface overflow-hidden">
@@ -135,14 +111,7 @@ export default function HowItWorks() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-slate-50 dark:bg-[#0F1A3D] w-full py-12 px-8 border-t border-[#1B2A5E]/10 mt-auto">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center space-y-8 md:space-y-0">
-          <div className="flex flex-col items-center md:items-start space-y-4">
-            <span className="font-['Bricolage_Grotesque'] text-lg font-bold text-[#1B2A5E] dark:text-slate-400">LocalBoost</span>
-            <p className="font-ui text-xs text-[#1B2A5E] dark:text-slate-400">{t("common.copyright")}</p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

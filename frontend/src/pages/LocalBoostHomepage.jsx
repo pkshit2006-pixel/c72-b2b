@@ -1,7 +1,11 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useTranslation, getLocalizedValue } from '../i18n';
+import usePageCMS from '../hooks/usePageCMS';
+import useSEO from '../hooks/useSEO';
 import LanguageToggle from '../components/LanguageToggle';
+import PublicNavbar from "../components/layout/PublicNavbar";
+import Footer from "../components/layout/Footer";
 import { getServices } from '../api/serviceApi';
 import { getHomepageTestimonials } from '../api/testimonialApi';
 
@@ -18,6 +22,18 @@ export default function LocalBoostHomepage() {
   const [loadingServices, setLoadingServices] = useState(true);
   const [testimonials, setTestimonials] = useState([]);
   const [loadingTestimonials, setLoadingTestimonials] = useState(true);
+  const { cmsData, loading: cmsLoading } = usePageCMS('home');
+  useSEO(cmsData?.seo);
+
+  const getSection = (id) => cmsData?.sections?.find(s => s.sectionId === id);
+  const getVal = (sectionId, field, fallback) => {
+    if (!cmsData) return fallback;
+    const s = getSection(sectionId);
+    if (!s || !s[field]) return fallback;
+    const val = getLocalizedValue(s[field], language);
+    return val || fallback;
+  };
+
 
   useEffect(() => {
     const fetchServices = async () => {
@@ -110,57 +126,20 @@ export default function LocalBoostHomepage() {
 
 
       {/*  Top Navigation Shell  */}
-      <nav className="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#1B2A5E]/80 backdrop-blur-md shadow-sm dark:shadow-none">
-        <div className="max-w-7xl mx-auto px-8 py-4 flex justify-between items-center">
-          <Link to="/" className="font-['Bricolage_Grotesque'] text-2xl font-extrabold text-[#1B2A5E] dark:text-white">LocalBoost</Link>
-          
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-8 font-ui text-sm font-medium tracking-tight">
-            <Link to="/services" className={`${isActive('/services') ? 'text-[#1DB887]' : 'text-[#1B2A5E] dark:text-slate-300'} hover:text-[#1DB887] transition-colors`}>{t("navbar.services")}</Link>
-            <Link to="/how-it-works" className={`${isActive('/how-it-works') ? 'text-[#1DB887]' : 'text-[#1B2A5E] dark:text-slate-300'} hover:text-[#1DB887] transition-colors`}>{t("navbar.howItWorks")}</Link>
-            <Link to="/about" className={`${isActive('/about') ? 'text-[#1DB887]' : 'text-[#1B2A5E] dark:text-slate-300'} hover:text-[#1DB887] transition-colors`}>{t("navbar.about")}</Link>
-          </div>
-          
-          <div className="hidden md:flex items-center space-x-4 font-ui text-sm">
-            <LanguageToggle className="border-[#1B2A5E]/15 text-[#1B2A5E]" />
-            <Link to="/sign-in" className="text-[#1B2A5E] dark:text-white font-medium hover:opacity-80 transition-all duration-200 active:scale-95">{t("common.signIn")}</Link>
-            <Link to="/business-setup" className="bg-[#1B2A5E] text-white px-6 py-2.5 rounded-[10px] font-bold hover:opacity-90 transition-all duration-200 active:scale-95 shadow-lg">{t("common.getStarted")}</Link>
-          </div>
-
-          {/* Mobile Hamburger Toggle */}
-          <div className="md:hidden flex items-center space-x-4">
-            <LanguageToggle className="border-[#1B2A5E]/15 text-[#1B2A5E]" />
-            <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="text-[#1B2A5E] dark:text-white focus:outline-none">
-              <span className="material-symbols-outlined text-2xl">{isMobileMenuOpen ? 'close' : 'menu'}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Menu Dropdown */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden bg-white dark:bg-[#1B2A5E] shadow-xl absolute top-full left-0 w-full border-t border-primary/5 py-4 px-8 flex flex-col space-y-4">
-            <Link to="/services" onClick={() => setIsMobileMenuOpen(false)} className={`${isActive('/services') ? 'text-[#1DB887]' : 'text-[#1B2A5E] dark:text-slate-300'} font-medium`}>{t("navbar.services")}</Link>
-            <Link to="/how-it-works" onClick={() => setIsMobileMenuOpen(false)} className={`${isActive('/how-it-works') ? 'text-[#1DB887]' : 'text-[#1B2A5E] dark:text-slate-300'} font-medium`}>{t("navbar.howItWorks")}</Link>
-            <Link to="/about" onClick={() => setIsMobileMenuOpen(false)} className={`${isActive('/about') ? 'text-[#1DB887]' : 'text-[#1B2A5E] dark:text-slate-300'} font-medium`}>{t("navbar.about")}</Link>
-            <hr className="border-primary/5" />
-            <Link to="/sign-in" onClick={() => setIsMobileMenuOpen(false)} className="text-[#1B2A5E] dark:text-white font-medium">{t("common.signIn")}</Link>
-            <Link to="/business-setup" onClick={() => setIsMobileMenuOpen(false)} className="bg-[#1B2A5E] text-white px-6 py-3 rounded-[10px] font-bold text-center">{t("common.getStarted")}</Link>
-          </div>
-        )}
-      </nav>
+      <PublicNavbar />
       {/*  Hero Section  */}
       <section className="relative pt-32 pb-24 overflow-hidden bg-surface">
         <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
           {/*  Left Content  */}
           <div className="lg:col-span-7">
             <span className="inline-block px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold tracking-widest uppercase mb-6">
-              {t("homepage.heroBadge")}
+              {getVal('hero', 'badge', t('homepage.heroBadge'))}
             </span>
             <h1 className="font-['Bricolage_Grotesque'] text-[60px] leading-[1.1] font-extrabold text-primary mb-8">
-              {t("homepage.heroTitle")}
+              {getVal('hero', 'title', t('homepage.heroTitle'))}
             </h1>
             <p className="text-lg text-on-surface-variant max-w-xl mb-12 font-medium">
-              {t("homepage.heroSubtitle")}
+              {getVal('hero', 'subtitle', t('homepage.heroSubtitle'))}
             </p>
             <div className="flex flex-wrap gap-12">
               <div>
@@ -300,7 +279,7 @@ export default function LocalBoostHomepage() {
           <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
             <div className="max-w-2xl">
               <p className="text-secondary font-bold text-xs tracking-[0.2em] uppercase mb-4">{t("homepage.servicesLabel")}</p>
-              <h2 className="font-['Bricolage_Grotesque'] text-4xl lg:text-5xl font-bold text-primary">{t("homepage.servicesTitle")}</h2>
+              <h2 className="font-['Bricolage_Grotesque'] text-4xl lg:text-5xl font-bold text-primary">{getVal('services', 'title', t('homepage.servicesTitle'))}</h2>
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -544,8 +523,8 @@ export default function LocalBoostHomepage() {
         <div className="max-w-7xl mx-auto px-8">
           <div className="bg-primary-container rounded-[48px] p-12 lg:p-24 text-center relative overflow-hidden">
             <div className="relative z-10">
-              <h2 className="font-['Bricolage_Grotesque'] text-4xl lg:text-6xl font-bold text-white mb-8">{t("homepage.ctaTitle")}</h2>
-              <p className="text-on-primary-container text-xl max-w-2xl mx-auto mb-12">{t("homepage.ctaSubtitle")}</p>
+              <h2 className="font-['Bricolage_Grotesque'] text-4xl lg:text-6xl font-bold text-white mb-8">{getVal('cta', 'title', t('homepage.ctaTitle'))}</h2>
+              <p className="text-on-primary-container text-xl max-w-2xl mx-auto mb-12">{getVal('cta', 'subtitle', t('homepage.ctaSubtitle'))}</p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
                 <Link to="/business-setup" className="w-full sm:w-auto bg-[#1DB887] text-white px-10 py-5 rounded-[12px] font-bold text-lg hover:scale-105 transition-transform shadow-[0_8px_24px_rgba(29,184,135,0.30)]">{t("homepage.ctaButton")}</Link>
                 <Link to="/business-setup" className="w-full sm:w-auto bg-transparent border border-white/20 text-white px-10 py-5 rounded-[12px] font-bold text-lg hover:bg-white/5 transition-colors">{t("homepage.ctaTalk")}</Link>
@@ -558,20 +537,7 @@ export default function LocalBoostHomepage() {
         </div>
       </section>
       {/*  Footer  */}
-      <footer className="bg-slate-50 dark:bg-[#0F1A3D] w-full py-12 px-8 border-t border-[#1B2A5E]/10">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center space-y-8 md:space-y-0">
-          <div className="flex flex-col items-center md:items-start space-y-4">
-            <span className="font-['Bricolage_Grotesque'] text-lg font-bold text-[#1B2A5E] dark:text-slate-400">LocalBoost</span>
-            <p className="font-ui text-xs text-[#1B2A5E] dark:text-slate-400">{t("common.copyright")}</p>
-          </div>
-          <div className="flex flex-wrap justify-center gap-8 font-ui text-xs text-[#1B2A5E] dark:text-slate-400">
-            <a className="hover:text-[#1DB887] transition-colors cursor-pointer" href="#">{t("common.privacyPolicy")}</a>
-            <a className="hover:text-[#1DB887] transition-colors cursor-pointer" href="#">{t("common.termsOfService")}</a>
-            <a className="hover:text-[#1DB887] transition-colors cursor-pointer" href="#">{t("common.cookiePolicy")}</a>
-            <a className="hover:text-[#1DB887] transition-colors cursor-pointer" href="#">{t("common.support")}</a>
-          </div>
-        </div>
-      </footer>
+      <Footer />
 
     </div>
   );

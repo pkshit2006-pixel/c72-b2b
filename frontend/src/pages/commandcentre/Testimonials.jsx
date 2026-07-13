@@ -21,6 +21,7 @@ export default function Testimonials() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('All'); // All, Published, Draft, Homepage Visible, Featured
   const navigate = useNavigate();
+  const [modalState, setModalState] = useState({ isOpen: false, id: null });
 
   useEffect(() => {
     fetchTestimonials();
@@ -71,6 +72,15 @@ export default function Testimonials() {
 
   return (
     <div className="p-8 min-h-full">
+      <ConfirmModal
+        isOpen={modalState.isOpen}
+        title="Delete Testimonial"
+        message="Are you sure you want to delete this testimonial? It will no longer appear on your platform."
+        confirmText="Delete Testimonial"
+        isDanger={true}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setModalState({ isOpen: false, id: null })}
+      />
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
@@ -163,7 +173,7 @@ export default function Testimonials() {
                   <button onClick={() => navigate(`/admin/commandcentre/testimonials/edit/${t._id}`)} className="p-1.5 hover:bg-surface-container rounded-lg transition-colors" title="Edit">
                     <span className="material-symbols-outlined text-[16px] text-primary/50 hover:text-primary">edit</span>
                   </button>
-                  <button onClick={() => handleDelete(t._id)} className="p-1.5 hover:bg-red-50 rounded-lg transition-colors group" title="Delete">
+                  <button onClick={() => handleDeleteClick(t._id)} className="p-1.5 hover:bg-red-50 rounded-lg transition-colors group" title="Delete">
                     <span className="material-symbols-outlined text-[16px] text-primary/30 group-hover:text-red-500">delete</span>
                   </button>
                 </div>

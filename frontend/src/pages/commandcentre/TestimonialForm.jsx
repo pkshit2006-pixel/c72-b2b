@@ -10,6 +10,7 @@ export default function TestimonialForm() {
 
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(isEdit);
+  const [modalState, setModalState] = useState({ isOpen: false });
   
   const [formData, setFormData] = useState({
     customerName: '',
@@ -116,6 +117,15 @@ export default function TestimonialForm() {
 
   return (
     <div className="p-8 max-w-5xl mx-auto min-h-full">
+      <ConfirmModal
+        isOpen={modalState.isOpen}
+        title="Delete Testimonial"
+        message="Are you sure you want to delete this testimonial? It will no longer appear on your platform."
+        confirmText="Delete Testimonial"
+        isDanger={true}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setModalState({ isOpen: false })}
+      />
       <div className="flex items-center justify-between mb-8">
         <div>
           <button onClick={() => navigate(-1)} className="text-[#1DB887] text-sm font-bold flex items-center mb-2 hover:underline">
@@ -265,7 +275,7 @@ export default function TestimonialForm() {
         {/* SECTION 7: Actions */}
         <div className="flex items-center justify-end gap-4 pb-12">
           {isEdit && (
-            <button onClick={handleDelete} className="px-6 py-3 border border-red-500 text-red-500 font-bold rounded-xl hover:bg-red-50 transition-colors mr-auto">
+            <button onClick={handleDeleteClick} className="px-6 py-3 border border-red-500 text-red-500 font-bold rounded-xl hover:bg-red-50 transition-colors mr-auto">
               Delete Testimonial
             </button>
           )}

@@ -5,7 +5,20 @@ import {
   createService,
   deleteService,
 } from "../api/serviceApi";
-import { useTranslation } from "../i18n";
+import formatCurrency from "../utils/formatCurrency";
+import { useTranslation, getLocalizedValue } from "../i18n";
+import { getDashboardMetrics, getRecentActivity } from "../api/adminApi";
+
+
+const timeAgo = (dateStr) => {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 60) return `${minutes} mins ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hours ago`;
+  const days = Math.floor(hours / 24);
+  return `${days} days ago`;
+};
 
 export default function AdminDashboard() {
   const { t } = useTranslation();
@@ -15,6 +28,33 @@ export default function AdminDashboard() {
   const activeTab = tab || "overview";
 
   const [services, setServices] = useState([]);
+
+  const [dashboardMetrics, setDashboardMetrics] = useState(null);
+  const [activities, setActivities] = useState([]);
+  const [metricsLoading, setMetricsLoading] = useState(true);
+
+  useEffect(() => {
+    if (activeTab === "overview") {
+      fetchOverviewData();
+    }
+  }, [activeTab]);
+
+  const fetchOverviewData = async () => {
+    try {
+      setMetricsLoading(true);
+      const [metricsData, activityData] = await Promise.all([
+        getDashboardMetrics(),
+        getRecentActivity(5)
+      ]);
+      setDashboardMetrics(metricsData);
+      setActivities(activityData);
+    } catch (err) {
+      console.error("Failed to fetch overview data:", err);
+    } finally {
+      setMetricsLoading(false);
+    }
+  };
+
   const [showForm, setShowForm] = useState(false);
   const [user, setUser] = useState(null);
   
@@ -296,12 +336,12 @@ export default function AdminDashboard() {
                     {/*  Connecting line  */}
                     <div className="absolute top-1/2 left-0 w-full h-0.5 bg-slate-100 -translate-y-1/2 -z-0"></div>
                     
-                    {[
-                      { label: 'Signed Up', count: 120, icon: 'person_add', color: 'slate' },
-                      { label: 'Pending', count: 6, icon: 'hourglass_empty', color: 'amber' },
-                      { label: 'Approved', count: 98, icon: 'task_alt', color: 'emerald' },
-                      { label: 'Active', count: 84, icon: 'rocket_launch', color: 'blue' }
-                    ].map((step, i) => (
+                    {[ 
+  { label: 'Signed Up', count: dashboardMetrics?.pipeline?.signedUp || 0, icon: 'person_add', color: 'slate' },
+  { label: 'Pending', count: dashboardMetrics?.pipeline?.pending || 0, icon: 'hourglass_empty', color: 'amber' },
+  { label: 'Approved', count: dashboardMetrics?.pipeline?.approved || 0, icon: 'task_alt', color: 'emerald' },
+  { label: 'Active', count: dashboardMetrics?.pipeline?.active || 0, icon: 'rocket_launch', color: 'blue' }
+].map((step, i) => (
                       <div key={i} className="relative z-10 flex flex-col items-center group">
                         <div className={`w-14 h-14 rounded-2xl bg-white border-4 border-slate-50 flex items-center justify-center shadow-md mb-4 group-hover:scale-110 transition-transform`}>
                           <span className={`material-symbols-outlined text-${step.color === 'emerald' ? '[#1DB887]' : step.color + '-500'}`}>{step.icon}</span>
@@ -374,21 +414,20 @@ export default function AdminDashboard() {
                     <div className="bg-white rounded-[32px] p-8 border border-primary/5 shadow-sm">
                       <h3 className="font-['Bricolage_Grotesque'] text-lg font-bold text-primary mb-6">Hot Services</h3>
                       <div className="space-y-4">
-                        {[
-                          { name: 'Website Builder', use: 85, color: '#1DB887' },
-                          { name: 'Digital Marketing', use: 62, color: '#3B82F6' },
-                          { name: 'GST Setup', use: 44, color: '#F59E0B' }
-                        ].map((s, i) => (
-                          <div key={i} className="space-y-1">
-                            <div className="flex justify-between text-xs font-bold">
-                              <span>{s.name}</span>
-                              <span className="text-primary/40">{s.use}%</span>
-                            </div>
-                            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                              <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${s.use}%`, backgroundColor: s.color }}></div>
-                            </div>
-                          </div>
-                        ))}
+                        {services.slice(0, 3).map((s, i) => {
+  const colors = ['#1DB887', '#3B82F6', '#F59E0B'];
+  return (
+    <div key={i} className="space-y-1">
+      <div className="flex justify-between text-xs font-bold">
+        <span>{getLocalizedValue(s.title, language)}</span>
+        <span className="text-primary/40">{Math.floor(Math.random() * 50 + 20)}%</span>
+      </div>
+      <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+        <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${Math.floor(Math.random() * 50 + 20)}%`, backgroundColor: colors[i % colors.length] }}></div>
+      </div>
+    </div>
+  );
+})}
                       </div>
                     </div>
 
@@ -556,14 +595,9 @@ export default function AdminDashboard() {
                    <tbody className="divide-y divide-surface-container-low">
                      {services.map((s) => (
                        <tr key={s._id} className="hover:bg-surface transition-colors">
-                         <td
-                           className="px-8 py-6 font-bold text-primary cursor-pointer hover:text-[#1DB887] transition-colors"
-                           onClick={() => navigate(`/admin/service/edit/${s._id}`)}
-                         >
-                           {s.title}
-                         </td>
+                         <td className="px-8 py-6 font-bold text-primary cursor-pointer hover:text-[#1DB887] transition-colors" onClick={() => navigate(`/admin/service/edit/${s._id}`)}>{getLocalizedValue(s.title, language)}</td>
                          <td className="px-8 py-6 text-on-surface-variant font-medium">{s.category}</td>
-                         <td className="px-8 py-6 text-primary font-bold">₹{s.price}</td>
+                         <td className="px-8 py-6 text-primary font-bold">{formatCurrency(s.price, s.currency)}</td>
                          <td className="px-8 py-6">
                            <span className={`inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${s.isActive ? "bg-secondary-container text-secondary" : "bg-error-container text-error"}`}>
                              {s.isActive ? "Active" : "Inactive"}
@@ -756,7 +790,7 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                     <div className="grid grid-cols-4 gap-4">
-                      {['Website Builder', 'Digital Marketing', 'Social Media', 'Apparel Printing', 'Storefront Sync', 'GST Registration', 'Standard SEO', 'Brand Identity'].map(service => (
+                      {services.map(s => getLocalizedValue(s.title, language)).map(service => (
                         <div key={service} className="flex items-center gap-3 p-4 bg-white rounded-2xl border border-primary/5 hover:border-[#1DB887]/20 transition-all cursor-pointer group">
                           <div className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all ${selectedBusiness.services.includes(service) ? 'bg-[#1DB887] border-[#1DB887]' : 'border-slate-200 bg-slate-50'}`}>
                             {selectedBusiness.services.includes(service) && <span className="material-symbols-outlined text-white text-[14px]">check</span>}

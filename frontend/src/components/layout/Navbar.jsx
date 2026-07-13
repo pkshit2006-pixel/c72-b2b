@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from '../../i18n';
+import NotificationDrawer from '../common/NotificationDrawer';
 
 export default function Navbar() {
   const { pathname } = useLocation();
@@ -25,10 +26,7 @@ export default function Navbar() {
           <p className="text-[11px] font-bold text-[#1DB887] uppercase tracking-[0.2em] mt-1">{page.subtitle}</p>
         </div>
         <div className="flex items-center gap-4">
-          <button className="relative p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors">
-            <span className="material-symbols-outlined">notifications</span>
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
-          </button>
+          <NotificationDrawer />
           <div className="flex items-center gap-3 pl-4 border-l border-primary/10">
             <div className="w-10 h-10 rounded-xl bg-[#1DB887] flex items-center justify-center font-['Bricolage_Grotesque'] font-black text-white text-sm">A</div>
             <div>

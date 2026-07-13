@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { getGlobalSettings, updateGlobalSettings } from '../../api/adminApi';
 
 function Toggle({ checked, onChange }) {
   return (
@@ -30,12 +31,102 @@ function SectionCard({ icon, iconBg, title, children, action }) {
 }
 
 export default function Settings() {
-  const [notifications, setNotifications] = useState({ email: true, sms: false, push: true });
-  const [security, setSecurity] = useState({ twoFactor: true });
+  const [form, setForm] = useState({
+    platformName: '',
+    supportEmail: '',
+    brandLogoUrl: '',
+    maintenanceMode: false,
+    notifications: {
+      emailAlerts: true,
+      smsAlerts: false,
+      browserPush: true
+    },
+    security: {
+      requireTwoFactor: false
+    }
+  });
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState(null);
+
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        setLoading(true);
+        const data = await getGlobalSettings();
+        if (data) {
+          setForm(prev => ({
+            ...prev,
+            ...data,
+            notifications: { ...prev.notifications, ...(data.notifications || {}) },
+            security: { ...prev.security, ...(data.security || {}) }
+          }));
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadSettings();
+  }, []);
+
+  const handleSave = async () => {
+    try {
+      setSaving(true);
+      setSaveStatus(null);
+      await updateGlobalSettings(form);
+      setSaveStatus('success');
+      setTimeout(() => setSaveStatus(null), 3000);
+    } catch (err) {
+      console.error(err);
+      setSaveStatus('error');
+      setTimeout(() => setSaveStatus(null), 3000);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggle = (category, field) => {
+    setForm(prev => ({
+      ...prev,
+      [category]: {
+        ...prev[category],
+        [field]: !prev[category][field]
+      }
+    }));
+  };
+
+  const handleMaintenanceToggle = () => {
+    setForm(prev => ({ ...prev, maintenanceMode: !prev.maintenanceMode }));
+  };
+
+  if (loading) {
+      return (
+      <div className="flex items-center justify-center h-full min-h-[500px]">
+        <div className="flex flex-col items-center gap-4 text-primary/40">
+          <span className="material-symbols-outlined text-[48px] animate-spin">refresh</span>
+          <p className="font-bold uppercase tracking-widest text-xs">Loading Settings...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-8 min-h-full">
       <div className="max-w-6xl mx-auto">
+        <div className="flex items-center justify-between mb-8">
+            <div>
+            <h2 className="font-['Bricolage_Grotesque'] text-2xl font-black text-primary tracking-tight">Platform Settings</h2>
+            <p className="text-sm text-primary/50 mt-1">Configure global application parameters and defaults.</p>
+            </div>
+            <div className="flex items-center gap-4">
+                {saveStatus === 'success' && <span className="text-[#1DB887] font-bold text-sm flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">check_circle</span> Saved Successfully</span>}
+                {saveStatus === 'error' && <span className="text-red-500 font-bold text-sm flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">error</span> Failed to Save</span>}
+            </div>
+        </div>
+
         {/* Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
 
@@ -46,8 +137,12 @@ export default function Settings() {
               iconBg="bg-blue-50 text-blue-600"
               title="General Settings"
               action={
-                <button className="px-5 py-2 bg-[#1DB887] hover:bg-[#18a67a] text-white text-sm font-bold rounded-xl transition-all active:scale-95 shadow-md shadow-[#1DB887]/20">
-                  Save Changes
+                <button 
+                    onClick={handleSave} 
+                    disabled={saving}
+                    className="px-5 py-2 bg-[#1DB887] hover:bg-[#18a67a] text-white text-sm font-bold rounded-xl transition-all active:scale-95 shadow-md shadow-[#1DB887]/20 disabled:opacity-50"
+                >
+                  {saving ? 'Saving...' : 'Save Changes'}
                 </button>
               }
             >
@@ -55,18 +150,22 @@ export default function Settings() {
                 <div className="space-y-2">
                   <label className="block text-xs font-black text-primary/50 uppercase tracking-widest">Platform Name</label>
                   <input
-                    className="w-full bg-surface-container border border-primary/5 rounded-xl py-3 px-4 text-sm text-primary focus:ring-2 focus:ring-[#1DB887]/30 focus:outline-none transition-shadow"
+                    value={form.platformName}
+                    onChange={(e) => setForm({...form, platformName: e.target.value})}
+                    className="w-full bg-surface-container border border-primary/5 rounded-xl py-3 px-4 text-sm font-bold text-primary focus:ring-2 focus:ring-[#1DB887]/30 focus:outline-none transition-shadow"
                     type="text"
-                    defaultValue="LocalBoost"
+                    placeholder="e.g. LocalBoost"
                   />
                   <p className="text-[11px] text-primary/40">The public name of your application as seen by users.</p>
                 </div>
                 <div className="space-y-2">
                   <label className="block text-xs font-black text-primary/50 uppercase tracking-widest">Support Email</label>
                   <input
-                    className="w-full bg-surface-container border border-primary/5 rounded-xl py-3 px-4 text-sm text-primary focus:ring-2 focus:ring-[#1DB887]/30 focus:outline-none transition-shadow"
+                    value={form.supportEmail}
+                    onChange={(e) => setForm({...form, supportEmail: e.target.value})}
+                    className="w-full bg-surface-container border border-primary/5 rounded-xl py-3 px-4 text-sm font-bold text-primary focus:ring-2 focus:ring-[#1DB887]/30 focus:outline-none transition-shadow"
                     type="email"
-                    defaultValue="support@localboost.io"
+                    placeholder="e.g. support@localboost.io"
                   />
                 </div>
               </div>
@@ -77,13 +176,16 @@ export default function Settings() {
                     <div className="w-full h-full flex items-center justify-center bg-[#0F1A3D] rounded-[16px]">
                       <span className="font-['Bricolage_Grotesque'] font-black text-[#1DB887] text-lg">LB</span>
                     </div>
-                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity rounded-[16px]">
-                      <span className="material-symbols-outlined text-white text-[20px]">upload</span>
-                    </div>
                   </div>
                   <div>
-                    <button className="px-4 py-2 border border-primary/10 rounded-xl text-sm font-bold text-primary/70 hover:bg-surface-container transition-colors mb-2">Upload New Logo</button>
-                    <p className="text-[11px] text-primary/40">PNG, JPG or SVG. Recommended 400×400px. Max 2MB.</p>
+                    <input
+                      type="text"
+                      value={form.brandLogoUrl}
+                      onChange={(e) => setForm({...form, brandLogoUrl: e.target.value})}
+                      placeholder="Logo URL (e.g., https://.../logo.png)"
+                      className="w-full mb-2 bg-surface-container border border-primary/5 rounded-xl py-2 px-3 text-sm font-medium text-primary focus:ring-2 focus:ring-[#1DB887]/30 focus:outline-none transition-shadow"
+                    />
+                    <p className="text-[11px] text-primary/40">PNG, JPG or SVG. Recommended 400×400px. URL only for now.</p>
                   </div>
                 </div>
               </div>
@@ -99,109 +201,83 @@ export default function Settings() {
             >
               <div className="space-y-6">
                 {[
-                  { key: 'email', label: 'Email Alerts', desc: 'Critical system events' },
-                  { key: 'sms', label: 'SMS Alerts', desc: 'Security breach attempts' },
-                  { key: 'push', label: 'Browser Push', desc: 'Weekly analytics reports' },
-                ].map(({ key, label, desc }) => (
-                  <div key={key} className="flex items-center justify-between">
+                  { id: 'emailAlerts', title: 'Email Alerts', desc: 'Critical system events sent via email.' },
+                  { id: 'smsAlerts', title: 'SMS Alerts', desc: 'Urgent notifications sent via text.' },
+                  { id: 'browserPush', title: 'Browser Push', desc: 'Real-time dashboard popups.' },
+                ].map((item) => (
+                  <div key={item.id} className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-bold text-primary">{label}</p>
-                      <p className="text-[11px] text-primary/40">{desc}</p>
+                      <p className="text-sm font-bold text-primary">{item.title}</p>
+                      <p className="text-[11px] text-primary/40 leading-tight mt-0.5">{item.desc}</p>
                     </div>
-                    <Toggle
-                      checked={notifications[key]}
-                      onChange={() => setNotifications((n) => ({ ...n, [key]: !n[key] }))}
-                    />
+                    <Toggle checked={form.notifications[item.id]} onChange={() => handleToggle('notifications', item.id)} />
                   </div>
                 ))}
-                <div className="pt-4 border-t border-primary/5">
-                  <p className="text-[11px] text-primary/30 italic">Changes apply to all administrators by default.</p>
-                </div>
               </div>
             </SectionCard>
           </div>
 
-          {/* Admin Controls */}
-          <div className="md:col-span-7">
+          {/* Maintenance Mode */}
+          <div className="md:col-span-6">
+            <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-[20px] shadow-[0_12px_40px_rgba(245,158,11,0.2)] border border-amber-400 overflow-hidden text-white h-full relative group">
+              <div className="absolute top-0 right-0 p-8 opacity-20 group-hover:scale-110 transition-transform duration-500">
+                <span className="material-symbols-outlined text-[100px]" style={{ fontVariationSettings: "'FILL' 1" }}>engineering</span>
+              </div>
+              <div className="relative z-10 p-8 h-full flex flex-col justify-between">
+                <div>
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                      <span className="material-symbols-outlined text-[24px]">construction</span>
+                    </div>
+                    <Toggle checked={form.maintenanceMode} onChange={handleMaintenanceToggle} />
+                  </div>
+                  <h3 className="font-['Bricolage_Grotesque'] text-xl font-bold mb-2">Maintenance Mode</h3>
+                  <p className="text-sm text-white/80 leading-relaxed">
+                    Toggle this to lock down the entire platform for public users. Only administrators will be able to access the application.
+                  </p>
+                </div>
+                {form.maintenanceMode && (
+                  <div className="mt-6 bg-white/20 backdrop-blur-sm p-4 rounded-xl flex items-start gap-3">
+                    <span className="material-symbols-outlined text-[20px]">warning</span>
+                    <p className="text-xs font-bold leading-tight">Warning: The platform is currently offline for users.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Advanced Security */}
+          <div className="md:col-span-6">
             <SectionCard
-              icon="group_add"
+              icon="shield_lock"
               iconBg="bg-purple-50 text-purple-600"
-              title="Admin Controls"
+              title="Admin Security"
             >
-              <p className="text-sm font-bold text-primary mb-5">Create New Administrator</p>
-              <form className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
-                <div className="space-y-2">
-                  <label className="block text-[10px] font-black text-primary/40 uppercase tracking-widest">Full Name</label>
-                  <input className="w-full bg-surface-container border border-primary/5 rounded-xl py-2.5 px-4 text-sm text-primary focus:ring-2 focus:ring-[#1DB887]/30 focus:outline-none" placeholder="John Doe" type="text" />
-                </div>
-                <div className="space-y-2">
-                  <label className="block text-[10px] font-black text-primary/40 uppercase tracking-widest">Email Address</label>
-                  <input className="w-full bg-surface-container border border-primary/5 rounded-xl py-2.5 px-4 text-sm text-primary focus:ring-2 focus:ring-[#1DB887]/30 focus:outline-none" placeholder="john@example.com" type="email" />
-                </div>
-                <div className="space-y-2">
-                  <label className="block text-[10px] font-black text-primary/40 uppercase tracking-widest">Assigned Role</label>
-                  <select className="w-full bg-surface-container border border-primary/5 rounded-xl py-2.5 px-4 text-sm text-primary focus:ring-2 focus:ring-[#1DB887]/30 focus:outline-none">
-                    <option>Content Admin</option>
-                    <option>Super Admin</option>
-                    <option>Billing Admin</option>
-                    <option>Viewer</option>
-                  </select>
-                </div>
-                <div className="flex items-end">
-                  <button className="w-full bg-[#0F1A3D] text-white py-2.5 rounded-xl text-sm font-bold hover:opacity-90 transition-opacity" type="submit">Create User</button>
-                </div>
-              </form>
-              <div>
-                <p className="text-[10px] font-black text-primary/40 uppercase tracking-widest mb-4">Active Administrators</p>
-                {[
-                  { initials: 'JD', name: 'Jane Doe', role: 'Super Admin', color: 'bg-blue-100 text-blue-600' },
-                  { initials: 'RS', name: 'Riddhi S.', role: 'Content Admin', color: 'bg-[#1DB887]/10 text-[#1DB887]' },
-                ].map((admin) => (
-                  <div key={admin.name} className="flex items-center justify-between p-4 bg-surface-container rounded-2xl mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs ${admin.color}`}>{admin.initials}</div>
-                      <div>
-                        <p className="text-sm font-bold text-primary">{admin.name}</p>
-                        <p className="text-[11px] text-primary/40">{admin.role}</p>
-                      </div>
-                    </div>
-                    <span className="material-symbols-outlined text-primary/20 hover:text-primary/60 cursor-pointer transition-colors">more_vert</span>
+              <div className="flex items-center justify-between p-4 bg-surface-container rounded-2xl mb-6">
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                    <span className="material-symbols-outlined text-primary/40">phonelink_lock</span>
                   </div>
-                ))}
+                  <div>
+                    <p className="text-sm font-bold text-primary">Require 2FA</p>
+                    <p className="text-[11px] text-primary/40">For all admin accounts</p>
+                  </div>
+                </div>
+                <Toggle checked={form.security.requireTwoFactor} onChange={() => handleToggle('security', 'requireTwoFactor')} />
               </div>
-            </SectionCard>
-          </div>
 
-          {/* Security */}
-          <div className="md:col-span-5">
-            <SectionCard
-              icon="security"
-              iconBg="bg-[#1DB887]/10 text-[#1DB887]"
-              title="Security"
-            >
-              <div className="p-5 bg-surface-container rounded-2xl border border-primary/5 mb-6">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#1DB887] text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>lock</span>
-                    <p className="text-sm font-bold text-primary">Two-Factor Auth</p>
-                  </div>
-                  <Toggle
-                    checked={security.twoFactor}
-                    onChange={() => setSecurity((s) => ({ ...s, twoFactor: !s.twoFactor }))}
-                  />
+              <div className="space-y-4">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-primary/60 font-medium">Active Admin Sessions</span>
+                  <span className="font-bold text-primary font-mono">4</span>
                 </div>
-                <p className="text-[11px] text-primary/40 leading-relaxed">Add an extra layer of security to your admin account by requiring more than just a password.</p>
-              </div>
-              <div className="space-y-4 mb-6">
-                <p className="text-sm font-bold text-primary">Change Password</p>
-                <input className="w-full bg-surface-container border border-primary/5 rounded-xl py-2.5 px-4 text-sm focus:ring-2 focus:ring-[#1DB887]/30 focus:outline-none" placeholder="Current password" type="password" />
-                <input className="w-full bg-surface-container border border-primary/5 rounded-xl py-2.5 px-4 text-sm focus:ring-2 focus:ring-[#1DB887]/30 focus:outline-none" placeholder="New password" type="password" />
-                <input className="w-full bg-surface-container border border-primary/5 rounded-xl py-2.5 px-4 text-sm focus:ring-2 focus:ring-[#1DB887]/30 focus:outline-none" placeholder="Confirm new password" type="password" />
-                <button className="w-full bg-[#1DB887]/10 text-[#1DB887] py-2.5 rounded-xl text-sm font-bold border border-[#1DB887]/20 hover:bg-[#1DB887]/20 transition-colors">Update Security</button>
-              </div>
-              <div className="pt-5 border-t border-primary/5 flex justify-between items-center">
-                <p className="text-[11px] text-primary/30">Last Login: Oct 24, 2023 • 14:22</p>
-                <span className="material-symbols-outlined text-[16px] text-primary/20 hover:text-primary/50 cursor-pointer transition-colors">info</span>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-primary/60 font-medium">Last Security Audit</span>
+                  <span className="font-bold text-primary">2 Days Ago</span>
+                </div>
+                <button className="w-full py-3 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl text-[11px] font-black uppercase tracking-widest transition-colors mt-4">
+                  Force Terminate All Sessions
+                </button>
               </div>
             </SectionCard>
           </div>

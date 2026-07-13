@@ -1,6 +1,9 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AssistantProvider } from "./components/assistant/AssistantProvider";
 import UnnatiWidget from "./components/assistant/UnnatiWidget";
+import GuestRoute from "./components/auth/GuestRoute";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+import AdminRoute from "./components/auth/AdminRoute";
 
 import VerifyEmail from "./pages/VerifyEmail";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -20,9 +23,14 @@ import About from "./pages/About";
 // Command Centre
 import CommandCentreLayout from "./components/layout/CommandCentreLayout";
 import Businesses from "./pages/commandcentre/Businesses";
+import ServicesAdmin from "./pages/commandcentre/Services";
+import Pricing from "./pages/commandcentre/Pricing";
+import PricingForm from "./pages/commandcentre/PricingForm";
 import Testimonials from "./pages/commandcentre/Testimonials";
 import TestimonialForm from "./pages/commandcentre/TestimonialForm";
 import Settings from "./pages/commandcentre/Settings";
+import Dashboard from "./pages/commandcentre/Dashboard";
+import Analytics from "./pages/commandcentre/Analytics";
 import Emailing from "./pages/commandcentre/Emailing";
 import CreateTemplate from "./pages/commandcentre/CreateTemplate";
 
@@ -34,39 +42,45 @@ function App() {
 
           {/* PUBLIC */}
           <Route path="/" element={<LocalBoostHomepage />} />
-          <Route path="/verify-email/:token" element={<VerifyEmail />} />
-          <Route path="/sign-in" element={<SignInSignUp />} />
+          
+          {/* GUEST */}
+          <Route path="/verify-email/:token" element={<GuestRoute><VerifyEmail /></GuestRoute>} />
+          <Route path="/sign-in" element={<GuestRoute><SignInSignUp /></GuestRoute>} />
 
-          {/* BUSINESS */}
-          <Route path="/business-setup" element={<BusinessSetupForm />} />
-          <Route path="/business-status" element={<BusinessStatusPending />} />
+          {/* BUSINESS (PROTECTED) */}
+          <Route path="/business-setup" element={<ProtectedRoute><BusinessSetupForm /></ProtectedRoute>} />
+          <Route path="/business-status" element={<ProtectedRoute><BusinessStatusPending /></ProtectedRoute>} />
 
-          {/* USER */}
-          <Route path="/user-dashboard" element={<UserDashboard />} />
+          {/* USER (PROTECTED) */}
+          <Route path="/user-dashboard" element={<ProtectedRoute><UserDashboard /></ProtectedRoute>} />
 
-          {/* SERVICE */}
+          {/* SERVICE (PUBLIC) */}
           <Route path="/services" element={<Services />} />
           <Route path="/service/:id" element={<ServiceDetail />} />
 
-          {/* SUCCESS STORIES */}
+          {/* SUCCESS STORIES (PUBLIC) */}
           <Route path="/success-stories" element={<SuccessStories />} />
           <Route path="/success-stories/:id" element={<SuccessStoryDetail />} />
 
-          {/* MARKETING PAGES */}
+          {/* MARKETING PAGES (PUBLIC) */}
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/about" element={<About />} />
 
           {/* ADMIN */}
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/:tab" element={<AdminDashboard />} />
-          <Route path="/admin/service/new" element={<ServiceForm />} />
-          <Route path="/admin/service/edit/:id" element={<ServiceForm />} />
+          <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+          <Route path="/admin/:tab" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+          <Route path="/admin/service/new" element={<AdminRoute><ServiceForm /></AdminRoute>} />
+          <Route path="/admin/service/edit/:id" element={<AdminRoute><ServiceForm /></AdminRoute>} />
 
           {/* COMMAND CENTRE */}
-          <Route path="/admin/commandcentre" element={<CommandCentreLayout />}>
-            <Route index element={<Businesses />} />
+          <Route path="/admin/commandcentre" element={<AdminRoute><CommandCentreLayout /></AdminRoute>}>
+            <Route index element={<Dashboard />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="analytics" element={<Analytics />} />
             <Route path="businesses" element={<Businesses />} />
-            <Route path="testimonials" element={<Testimonials />} />
+            <Route path="services" element={<ServicesAdmin />} />
+            <Route path="pricing" element={<Pricing />} />
+            <Route path="pricing/create" element={<PricingForm />} />
             <Route path="testimonials/create" element={<TestimonialForm />} />
             <Route path="testimonials/edit/:id" element={<TestimonialForm />} />
             <Route path="emailing" element={<Emailing />} />

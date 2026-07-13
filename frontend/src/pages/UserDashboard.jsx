@@ -1,11 +1,51 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../i18n";
+import { Link } from "react-router-dom";
+import api from "../api/axios";
+import { getServices } from "../api/serviceApi";
+import { getLocalizedValue } from "../i18n";
 
 export default function UserDashboard() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const { t } = useTranslation();
+
+  const [dashboardData, setDashboardData] = useState({ loading: true, data: null, error: null });
+  const [services, setServices] = useState([]);
+  const { language } = useTranslation();
+
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        const [dashRes, servRes] = await Promise.all([
+          api.get('/business/dashboard'),
+          getServices()
+        ]);
+        const d = dashRes.data.data;
+        if (d.status === 'pending_review') {
+          navigate('/business-status');
+          return;
+        }
+        setDashboardData({ loading: false, data: d, error: null });
+        setServices(servRes.filter(s => s.isActive).slice(0, 6));
+      } catch (err) {
+        setDashboardData({ loading: false, data: null, error: err.message });
+      }
+    };
+    fetchDashboard();
+  }, [navigate]);
+
+  if (dashboardData.loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-surface">
+        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  const { hasBusiness, business } = dashboardData.data || {};
+
 
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
@@ -38,10 +78,10 @@ export default function UserDashboard() {
             {t("userDashboard.sidebarServices")}
           </div>
 
-          <div className="flex items-center gap-3 text-slate-600 hover:bg-slate-100 px-4 py-3 rounded-lg">
+          <Link to="/business-setup" className="flex items-center gap-3 text-slate-600 hover:bg-slate-100 px-4 py-3 rounded-lg">
             <span className="material-symbols-outlined">business_center</span>
             {t("userDashboard.sidebarMyBusiness")}
-          </div>
+          </Link>
 
           <div className="flex items-center gap-3 text-slate-600 hover:bg-slate-100 px-4 py-3 rounded-lg">
             <span className="material-symbols-outlined">analytics</span>
@@ -104,20 +144,59 @@ export default function UserDashboard() {
 
         <div className="px-10 py-8 max-w-7xl mx-auto">
 
+          
           {/* HERO */}
-          <section className="mb-12 relative overflow-hidden rounded-[20px] bg-primary-container p-12 text-white">
-            <p className="text-sm uppercase tracking-widest mb-3">
-              {t("userDashboard.dashboardOverview")}
-            </p>
+          {!hasBusiness ? (
+            <section className="mb-12 relative overflow-hidden rounded-[20px] bg-primary-container p-12 text-white shadow-md">
+              <div className="relative z-10">
+                  <p className="text-sm uppercase tracking-widest mb-3">
+                    {t("userDashboard.dashboardOverview")}
+                  </p>
+                  <h3 className="text-4xl md:text-5xl font-bold mb-6">
+                    {t("userDashboard.goodMorning", { name: user?.name || "User" })}
+                  </h3>
+                  <p className="text-lg opacity-90 mb-8 max-w-2xl">
+                    Get started by creating your Business Profile. This will allow you to unlock all LocalBoost services, manage your digital presence, and grow your local footprint.
+                  </p>
+                  <Link to="/business-setup" className="inline-flex items-center gap-2 bg-white text-primary px-8 py-4 rounded-xl font-bold shadow-lg hover:bg-slate-50 transition-all active:scale-95">
+                    <span className="material-symbols-outlined">storefront</span>
+                    Create Business Profile
+                  </Link>
+              </div>
+            </section>
+          ) : (
+            <section className="mb-12 relative overflow-hidden rounded-[20px] bg-primary-container p-12 text-white shadow-md">
+              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between">
+                <div>
+                  <p className="text-sm uppercase tracking-widest mb-3">
+                    Active Business
+                  </p>
+                  <h3 className="text-4xl md:text-5xl font-bold mb-2">
+                    {business.businessName}
+                  </h3>
+                  <p className="text-lg opacity-90 mb-6 flex items-center gap-2">
+                    <span className="material-symbols-outlined text-sm">location_on</span>
+                    {business.city}, {business.address}
+                  </p>
+                  <div className="inline-flex items-center gap-2 bg-green-500/20 text-green-100 px-4 py-2 rounded-full text-sm font-bold border border-green-500/30">
+                    <span className="material-symbols-outlined text-sm">verified</span>
+                    Approved & Active
+                  </div>
+                </div>
+                <div className="mt-8 md:mt-0 flex gap-4">
+                  <div className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl border border-white/10 text-center min-w-[120px]">
+                    <div className="text-3xl font-display font-bold mb-1">1</div>
+                    <div className="text-xs uppercase tracking-wider opacity-80">Active Services</div>
+                  </div>
+                  <div className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl border border-white/10 text-center min-w-[120px]">
+                    <div className="text-3xl font-display font-bold mb-1">0</div>
+                    <div className="text-xs uppercase tracking-wider opacity-80">Pending Tasks</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
 
-            <h3 className="text-5xl font-bold mb-4">
-              {t("userDashboard.goodMorning", { name: user?.name || "User" })}
-            </h3>
-
-            <p className="text-sm">
-              {t("userDashboard.exploreOpportunities")}
-            </p>
-          </section>
 
           {/* SERVICES GRID (DUMMY DATA KEPT) */}
           <section className="grid grid-cols-1 md:grid-cols-3 gap-8">

@@ -123,7 +123,7 @@ export default function ServiceForm() {
         await createService(submissionData, token);
       }
       
-      navigate("/admin/services");
+      navigate("/admin/commandcentre/services");
     } catch (err) {
       console.error(err);
       alert("Failed to save service");
@@ -140,7 +140,7 @@ export default function ServiceForm() {
           <div className="flex items-center gap-6 flex-1">
             <button 
               type="button"
-              onClick={() => navigate("/admin/services")}
+              onClick={() => navigate("/admin/commandcentre/services")}
               className="flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[18px]">arrow_back</span>
@@ -185,7 +185,7 @@ export default function ServiceForm() {
             <div className="flex items-center gap-3">
               <button 
                 type="button"
-                onClick={() => navigate("/admin/services")}
+                onClick={() => navigate("/admin/commandcentre/services")}
                 className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors cursor-pointer"
               >
                 Cancel

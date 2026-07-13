@@ -6,6 +6,8 @@ export default function Sidebar() {
   const { t } = useTranslation();
 
   const navItems = [
+    { to: '/admin/commandcentre/dashboard', icon: 'dashboard', labelKey: 'commandcentre.dashboard' },
+    { to: '/admin/commandcentre/analytics', icon: 'insights', labelKey: 'commandcentre.analytics' },
     { to: '/admin/commandcentre/businesses', icon: 'store', labelKey: 'commandcentre.businesses' },
     { to: '/admin/commandcentre/testimonials', icon: 'format_quote', labelKey: 'commandcentre.testimonials' },
     { to: '/admin/commandcentre/emailing', icon: 'mail', labelKey: 'commandcentre.emailing' },

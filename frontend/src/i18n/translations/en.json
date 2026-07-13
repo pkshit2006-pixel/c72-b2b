@@ -34,14 +34,12 @@
     "pricing": "Pricing",
     "about": "About"
   },
-
   "navbar": {
     "services": "Services",
     "howItWorks": "How it Works",
     "pricing": "Pricing",
     "about": "About"
   },
-
   "homepage": {
     "title": "LocalBoost | Your Business, Digitally Transformed",
     "heroBadge": "All-in-One Digital Platform for Local Businesses",
@@ -61,12 +59,10 @@
     "gstFiling": "GST Filing",
     "upToDate": "Up to date",
     "businessesAwaitingApproval": "3 businesses awaiting approval",
-
     "statsCustomerSuccess": "Customer Success",
     "statsFasterSetup": "Faster Setup",
     "statsROI": "ROI on Average",
     "statsMarket": "Market Potential",
-
     "problemLabel": "The Problem",
     "problemTitle": "Local Businesses Are Being Left Behind",
     "problemVisibilityTitle": "Zero Online Visibility",
@@ -77,11 +73,9 @@
     "problemComplianceDesc": "GST, tax filings, and digital invoicing are massive hurdles that slow down your real work.",
     "problemMarketingTitle": "Marketing Blindness",
     "problemMarketingDesc": "Knowing where to spend on ads or how to manage social media is a full-time job you don't have time for.",
-
     "servicesLabel": "Our Services",
     "servicesTitle": "Everything You Need to Grow Online",
     "viewAllServices": "View All Services",
-
     "serviceWebsiteTitle": "Website Builder",
     "serviceWebsiteDesc": "Create a stunning, SEO-optimized website in minutes with zero coding skills required. Fully responsive and ready to sell.",
     "serviceSocialTitle": "Social Media Setup",
@@ -94,7 +88,6 @@
     "serviceInventoryDesc": "Smart stock management that keeps track of every item, ensuring you never miss a sale or overstock.",
     "serviceAdTitle": "Ad Performance",
     "serviceAdDesc": "Data-driven marketing campaigns that maximize your ROI by targeting the right customers at the right time.",
-
     "processLabel": "The Process",
     "processTitle": "From Offline to Online in 72 Hours",
     "step1Title": "Day 1: Sign Up",
@@ -103,13 +96,11 @@
     "step2Desc": "Our AI engines build your site and sync your social handles while you approve the branding mockups.",
     "step3Title": "Day 3: Launch",
     "step3Desc": "Go live across all platforms. Receive your first digital orders and start tracking your growth metrics.",
-
     "resultsLabel": "REAL RESULTS",
     "resultsTitle": "What Our Clients Achieved",
     "resultsSubtitle": "Real impact for local vendors across India.",
     "theirGoal": "THEIR GOAL",
     "whatWeDelivered": "WHAT WE DELIVERED",
-
     "uspLabel": "Why LocalBoost",
     "uspTitle": "We Scale While You Stay Local",
     "uspDashboard": "One dashboard for all operations",
@@ -122,19 +113,16 @@
     "uspRevenueGrowth": "Revenue Growth",
     "uspRevenueValue": "60% Increase",
     "uspTrustedBy": "Trusted by 12,000+ Owners",
-
     "ctaTitle": "Ready to Boost Your Local Legacy?",
     "ctaSubtitle": "Join the digital revolution. Start your transformation today with no upfront cost or commitments.",
     "ctaButton": "Start Free — No Card Needed",
     "ctaTalk": "Talk to Our Team"
   },
-
   "flow": {
     "serviceWebsiteDescShort": "Create a stunning, SEO-optimized website in minutes with zero coding skills required.",
     "serviceSocialDescShort": "Get your profiles optimized and automated. Reach your local community where they spend time.",
     "servicePrintDescShort": "Professional logos, business cards, and flyers that match your digital identity perfectly."
   },
-
   "auth": {
     "digitalFrontier": "The Digital Frontier",
     "yourCompletePlatform": "Your complete digital platform.",
@@ -162,13 +150,11 @@
     "signupSuccess": "Signup successful. Verify email.",
     "updatedSuccess": "Updated successfully"
   },
-
   "verifyEmail": {
     "verifying": "Verifying...",
     "success": "Email Verified ✅",
     "error": "Invalid or expired link ❌"
   },
-
   "businessSetup": {
     "setupInProgress": "Setup in progress",
     "settingUpFor": "Setting up for: Website Builder",
@@ -195,7 +181,6 @@
     "reviewInfo": "Your business will be reviewed by our compliance team within 24 hours to ensure quality standards are met before going live.",
     "submitForVerification": "Submit for Verification"
   },
-
   "businessStatus": {
     "verificationDashboard": "Verification Dashboard",
     "reviewingTitle": "Reviewing your business presence",
@@ -218,7 +203,6 @@
     "joinCommunity": "Join a community of 50,000+ merchants",
     "growVisibility": "LocalBoost helps businesses like yours grow visibility by 300% in the first quarter."
   },
-
   "userDashboard": {
     "businessPortal": "Business Portal",
     "browseServices": "Browse Services",
@@ -238,7 +222,6 @@
     "serviceAdDesc": "Track marketing campaign success.",
     "readMoreArrow": "Read more →"
   },
-
   "serviceDetail": {
     "serviceManagement": "Service Management",
     "saveChanges": "Save Changes",
@@ -252,7 +235,6 @@
     "monthly": "monthly",
     "oneTime": "one-time"
   },
-
   "admin": {
     "adminControl": "Admin Control",
     "systemOversight": "System Oversight",
@@ -292,7 +274,6 @@
     "performanceInsight": "Performance Insight",
     "verificationSpeedUp": "Verification speed is up by 24% this week.",
     "onboardingFriction": "Your current onboarding friction is at an all-time low. Businesses are reaching \"Active\" status 1.2 days faster.",
-
     "awaitingReview": "Awaiting Review",
     "businesses": "Businesses",
     "docsUploaded": "Docs Uploaded",
@@ -309,14 +290,12 @@
     "pendingDocs": "Pending docs",
     "viewDocs": "View Docs",
     "approve": "Approve",
-
     "serviceCatalogue": "Service Catalogue",
     "addServiceBtn": "+ Add Service",
     "title": "Title",
     "category": "Category",
     "price": "Price",
     "actions": "Actions",
-
     "searchBusinessOwner": "Search business or owner...",
     "all": "all",
     "plan": "Plan",
@@ -333,7 +312,6 @@
     "sendDirectEmail": "Send Direct Email",
     "registered": "Registered"
   },
-
   "commandcentre": {
     "commandCentre": "Command Centre",
     "management": "Management",
@@ -343,7 +321,6 @@
     "secureLogout": "Secure Logout",
     "adminUser": "Admin User",
     "superAdmin": "Super Admin",
-
     "businessManagementTitle": "Business Management",
     "businessManagementSubtitle": "Review and manage business registrations",
     "testimonialsTitle": "Testimonials Manager",
@@ -355,9 +332,10 @@
     "settingsTitle": "Settings",
     "settingsSubtitle": "Configure platform-wide settings and preferences",
     "defaultTitle": "Command Center",
-    "defaultSubtitle": "B2B Admin Console"
+    "defaultSubtitle": "B2B Admin Console",
+    "dashboard": "Dashboard",
+    "analytics": "Analytics"
   },
-
   "serviceForm": {
     "createService": "Create New Service",
     "editService": "Edit Service",
