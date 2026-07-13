@@ -65,7 +65,7 @@ export default function Businesses() {
     setModalState({ isOpen: false, status: null });
     try {
       setActionLoading(true);
-      await api.put(`/business/admin/${selected._id}/status`, { verificationStatus: status });
+      await api.put(`/business/admin/${selected._id}/status`, { status });
       await fetchData();
       // Auto select the updated one
       setSelected((prev) => ({ ...prev, verificationStatus: status }));
@@ -90,9 +90,9 @@ export default function Businesses() {
       {/* Stat Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
         {[
-          { label: 'Total Businesses', value: stats?.totalBusinesses || 0, delta: '', up: null, icon: 'store', color: 'text-blue-600 bg-blue-50' },
-          { label: 'Approved Businesses', value: stats?.approvedBusinesses || 0, delta: '', up: null, icon: 'verified', color: 'text-[#1DB887] bg-[#1DB887]/10' },
-          { label: 'Pending Review', value: stats?.pendingBusinesses || 0, delta: '', up: null, icon: 'pending_actions', color: 'text-orange-600 bg-orange-50' },
+          { label: 'Total Businesses', value: stats?.total || 0, delta: '', up: null, icon: 'store', color: 'text-blue-600 bg-blue-50' },
+          { label: 'Approved Businesses', value: stats?.byStatus?.approved || 0, delta: '', up: null, icon: 'verified', color: 'text-[#1DB887] bg-[#1DB887]/10' },
+          { label: 'Pending Review', value: stats?.byStatus?.pending_review || 0, delta: '', up: null, icon: 'pending_actions', color: 'text-orange-600 bg-orange-50' },
         ].map((stat) => (
           <div key={stat.label} className="bg-surface-container-lowest rounded-[20px] p-6 shadow-[0_12px_40px_rgba(27,42,94,0.08)] border border-primary/5 flex justify-between items-start">
             <div>

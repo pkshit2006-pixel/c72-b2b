@@ -33,7 +33,10 @@ export const createTestimonial = async (data, token) => {
     },
     body: JSON.stringify(data),
   });
-  if (!res.ok) throw new Error("Failed to create testimonial");
+  if (!res.ok) {
+    const errorData = await res.json();
+    throw new Error(errorData.message || "Failed to create testimonial");
+  }
   return res.json();
 };
 
@@ -46,7 +49,10 @@ export const updateTestimonial = async (id, data, token) => {
     },
     body: JSON.stringify(data),
   });
-  if (!res.ok) throw new Error("Failed to update testimonial");
+  if (!res.ok) {
+    const errorData = await res.json();
+    throw new Error(errorData.message || "Failed to update testimonial");
+  }
   return res.json();
 };
 

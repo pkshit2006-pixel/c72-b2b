@@ -129,6 +129,9 @@ exports.getAllServicesAdmin = async (req, res, next) => {
 
 exports.createService = async (req, res, next) => {
   try {
+    if (req.body.isActive !== undefined) {
+      req.body.visibility = req.body.isActive ? "published" : "draft";
+    }
     const service = await Service.create(req.body);
 
     res.status(201).json({
@@ -147,6 +150,9 @@ exports.createService = async (req, res, next) => {
 
 exports.updateService = async (req, res, next) => {
   try {
+    if (req.body.isActive !== undefined) {
+      req.body.visibility = req.body.isActive ? "published" : "draft";
+    }
     const service = await Service.findByIdAndUpdate(
       req.params.id,
       req.body,

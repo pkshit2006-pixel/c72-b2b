@@ -7,6 +7,7 @@ const CmsPage = require("../models/CmsPage");
 const MediaAsset = require("../models/MediaAsset");
 const PricingPlan = require("../models/PricingPlan");
 const EmailTemplate = require("../models/EmailTemplate");
+const EmailLog = require("../models/EmailLog");
 const ActivityLog = require("../models/ActivityLog");
 const { parse } = require("json2csv");
 
@@ -26,7 +27,8 @@ exports.getDashboardMetrics = async (req, res, next) => {
       testimonialStats,
       cmsStats,
       mediaCount,
-      emailTemplatesCount
+      emailTemplatesCount,
+      emailsSentToday
     ] = await Promise.all([
       User.countDocuments(),
       User.countDocuments({ isEmailVerified: true }),
@@ -82,7 +84,16 @@ exports.getDashboardMetrics = async (req, res, next) => {
       ]),
 
       MediaAsset.countDocuments(),
-      EmailTemplate.countDocuments()
+      EmailTemplate.countDocuments(),
+      
+      // Emails Sent Today
+      EmailLog.countDocuments({
+        createdAt: {
+          $gte: new Date(new Date().setHours(0, 0, 0, 0)),
+          $lt: new Date(new Date().setHours(23, 59, 59, 999))
+        },
+        status: 'sent'
+      })
     ]);
 
     const bStats = businessStats[0] || { total: 0, pending: 0, approved: 0, rejected: 0 };
@@ -99,7 +110,8 @@ exports.getDashboardMetrics = async (req, res, next) => {
         testimonials: tStats,
         cms: cStats,
         mediaAssets: mediaCount,
-        emailTemplates: emailTemplatesCount
+        emailTemplates: emailTemplatesCount,
+        emailsSentToday: emailsSentToday
       }
     });
   } catch (err) {

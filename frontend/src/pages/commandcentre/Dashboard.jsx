@@ -23,7 +23,7 @@ export default function Dashboard() {
       ]);
       setMetrics(metricsData);
       setActivity(activityData);
-      setServices(servicesRes.data.data.services || []);
+      setServices(servicesRes.data.data || []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -88,7 +88,7 @@ export default function Dashboard() {
             <span className="text-[10px] font-black text-purple-500 bg-purple-500/5 px-2 py-1 rounded-full">Total</span>
           </div>
           <h3 className="font-['Bricolage_Grotesque'] text-secondary/60 text-[10px] font-black uppercase tracking-[0.2em]">{t("admin.emailsSentToday")}</h3>
-          <p className="text-3xl font-black text-primary mt-1 font-mono">156</p>
+          <p className="text-3xl font-black text-primary mt-1 font-mono">{metrics?.emailsSentToday || 0}</p>
         </div>
       </div>
 

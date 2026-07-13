@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AssistantProvider } from "./components/assistant/AssistantProvider";
 import UnnatiWidget from "./components/assistant/UnnatiWidget";
 import GuestRoute from "./components/auth/GuestRoute";
@@ -67,8 +67,9 @@ function App() {
           <Route path="/about" element={<About />} />
 
           {/* ADMIN */}
-          <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-          <Route path="/admin/:tab" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+          <Route path="/admin" element={<Navigate to="/admin/commandcentre" replace />} />
+          <Route path="/admin-legacy" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+          <Route path="/admin-legacy/:tab" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
           <Route path="/admin/service/new" element={<AdminRoute><ServiceForm /></AdminRoute>} />
           <Route path="/admin/service/edit/:id" element={<AdminRoute><ServiceForm /></AdminRoute>} />
 
@@ -81,6 +82,7 @@ function App() {
             <Route path="services" element={<ServicesAdmin />} />
             <Route path="pricing" element={<Pricing />} />
             <Route path="pricing/create" element={<PricingForm />} />
+            <Route path="testimonials" element={<Testimonials />} />
             <Route path="testimonials/create" element={<TestimonialForm />} />
             <Route path="testimonials/edit/:id" element={<TestimonialForm />} />
             <Route path="emailing" element={<Emailing />} />

@@ -126,7 +126,7 @@ export default function ServiceForm() {
       navigate("/admin/commandcentre/services");
     } catch (err) {
       console.error(err);
-      alert("Failed to save service");
+      alert(err.message || "Failed to save service");
     } finally {
       setLoading(false);
     }
@@ -281,6 +281,7 @@ export default function ServiceForm() {
                         className="block w-full border border-slate-300 rounded-lg py-3 px-3 text-slate-900 placeholder:text-slate-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm resize-y outline-none" 
                         placeholder="Comprehensive details..." 
                         rows="4"
+                        required
                       ></textarea>
                     </div>
                     <div>
@@ -335,6 +336,7 @@ export default function ServiceForm() {
                       className="block w-full px-3 py-2 border rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm outline-none mb-4" 
                       placeholder="seo, local, optimization" 
                       type="text"
+                      required
                     />
                     <label className="block text-sm font-medium text-slate-700 mb-1" htmlFor="tagsMr">Features (MR, comma separated)</label>
                     <input 

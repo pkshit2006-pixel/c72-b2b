@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getServices } from '../../api/serviceApi';
+import ConfirmModal from '../../components/common/ConfirmModal';
+import { getServices, getAllAdminServices } from '../../api/serviceApi';
 import { createTestimonial, getTestimonialById, updateTestimonial, deleteTestimonial } from '../../api/testimonialApi';
 
 export default function TestimonialForm() {
@@ -33,8 +34,9 @@ export default function TestimonialForm() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const servicesData = await getServices();
-        setServices(servicesData);
+        const token = localStorage.getItem('token');
+        const servicesData = await getAllAdminServices(token);
+        setServices(servicesData.data || servicesData);
 
         if (isEdit) {
           const testimonial = await getTestimonialById(id);
@@ -87,6 +89,7 @@ export default function TestimonialForm() {
   const handleSave = async (publishNow = false) => {
     try {
       const payload = { ...formData, published: publishNow || formData.published };
+      if (payload.serviceId === '') delete payload.serviceId;
       const token = localStorage.getItem('token');
       
       if (isEdit) {
@@ -97,7 +100,7 @@ export default function TestimonialForm() {
       navigate('/admin/commandcentre/testimonials');
     } catch (err) {
       console.error("Save failed:", err);
-      alert("Failed to save testimonial. See console.");
+      alert(err.message || "Failed to save testimonial. See console.");
     }
   };
 

@@ -30,7 +30,24 @@ export default function Analytics() {
         getServiceAnalytics(),
         getSystemAnalytics()
       ]);
-      setGrowthData(growth);
+      // Format growth data for Recharts
+      const growthMap = {};
+      if (growth?.businessGrowth) {
+        growth.businessGrowth.forEach(item => {
+          const id = Object.values(item._id).join('-');
+          growthMap[id] = { _id: id, newBusinesses: item.count, newUsers: 0 };
+        });
+      }
+      if (growth?.userGrowth) {
+        growth.userGrowth.forEach(item => {
+          const id = Object.values(item._id).join('-');
+          if (!growthMap[id]) growthMap[id] = { _id: id, newBusinesses: 0, newUsers: 0 };
+          growthMap[id].newUsers = item.count;
+        });
+      }
+      const formattedGrowth = Object.values(growthMap).sort((a, b) => a._id.localeCompare(b._id));
+
+      setGrowthData(formattedGrowth);
       setBiData(bi);
       setServiceData(services);
       setSystemData(system);
@@ -109,7 +126,7 @@ export default function Analytics() {
         {/* Growth Chart */}
         <div className="bg-white p-6 rounded-[24px] shadow-sm border border-primary/5">
           <h3 className="font-['Bricolage_Grotesque'] text-lg font-bold text-primary mb-6">User & Business Growth</h3>
-          {growthData.length === 0 ? (
+          {!growthData || growthData.length === 0 ? (
             <div className="h-[300px] flex items-center justify-center text-primary/40 font-bold">No growth data available.</div>
           ) : (
             <div className="h-[300px]">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ConfirmModal from '../../components/common/ConfirmModal';
 import { getTestimonials, updateTestimonial, deleteTestimonial } from '../../api/testimonialApi';
 
 function StarRating({ rating }) {
@@ -153,7 +154,7 @@ export default function Testimonials() {
               <div className="flex justify-between items-start mb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full object-cover ring-2 ring-surface-container bg-slate-200 overflow-hidden flex items-center justify-center">
-                    {t.profileImage ? <img src={t.profileImage} alt={t.customerName} className="w-full h-full object-cover" /> : <span className="text-primary font-bold">{t.customerName.charAt(0)}</span>}
+                    {t.profileImage ? <img src={t.profileImage} alt={t.customerName} className="w-full h-full object-cover" /> : <span className="text-primary font-bold">{t.customerName?.charAt(0) || '?'}</span>}
                   </div>
                   <div>
                     <h4 className="font-['Bricolage_Grotesque'] font-bold text-primary text-sm line-clamp-1">{t.customerName}</h4>
@@ -164,7 +165,7 @@ export default function Testimonials() {
               </div>
 
               {/* Quote */}
-              <p className="text-sm text-primary/60 leading-relaxed italic mb-6 line-clamp-3">"{t.shortQuote}"</p>
+              <p className="text-sm text-primary/60 leading-relaxed italic mb-6 line-clamp-3">"{t.shortQuote?.en || t.shortQuote}"</p>
 
               {/* Footer Actions */}
               <div className="flex items-center justify-between pt-5 border-t border-primary/5">

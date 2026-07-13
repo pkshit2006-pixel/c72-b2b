@@ -81,7 +81,7 @@ export default function CreateTemplate() {
       navigate('/admin/commandcentre/emailing');
     } catch (err) {
       console.error(err);
-      alert(err.response?.data?.message || "Failed to save template");
+      alert(err.message || "Failed to save template");
     } finally {
       setLoading(false);
     }

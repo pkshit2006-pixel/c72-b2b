@@ -18,7 +18,7 @@ export default function Services() {
     try {
       setLoading(true);
       const res = await api.get('/services/admin/list?limit=100');
-      setServices(res.data.data.services || []);
+      setServices(res.data.data || []);
     } catch (err) {
       console.error(err);
     } finally {

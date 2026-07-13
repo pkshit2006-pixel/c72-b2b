@@ -4,6 +4,7 @@ import LanguageToggle from '../components/LanguageToggle';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import usePageCMS from '../hooks/usePageCMS';
 import useSEO from '../hooks/useSEO';
+import Footer from '../components/layout/Footer';
 
 export default function HowItWorks() {
   const { cmsData } = usePageCMS('how-it-works');

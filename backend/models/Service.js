@@ -22,7 +22,10 @@ const serviceSchema = new mongoose.Schema(
         mr: { type: String, default: "" }
       }],
       required: true,
-      validate: [(arr) => arr.length > 0, "At least one feature required"],
+      validate: {
+        validator: function(arr) { return arr.length > 0; },
+        message: "At least one feature required"
+      }
     },
 
     // Identification & Categorization
@@ -104,7 +107,7 @@ const serviceSchema = new mongoose.Schema(
 );
 
 // Auto-generate slug before saving if not present
-serviceSchema.pre("save", function (next) {
+serviceSchema.pre("save", function () {
   if (!this.slug && this.title && this.title.en) {
     this.slug = slugify(this.title.en, { lower: true, strict: true }) + "-" + Math.floor(Math.random() * 1000);
   }
@@ -115,8 +118,6 @@ serviceSchema.pre("save", function (next) {
   } else if (this.isModified("visibility") && !this.isModified("isActive")) {
     this.isActive = this.visibility === "published";
   }
-  
-  next();
 });
 
 // Text index for search

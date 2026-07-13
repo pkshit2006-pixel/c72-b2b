@@ -115,12 +115,11 @@ const testimonialSchema = new mongoose.Schema(
 );
 
 // Auto-generate slug before saving if not present
-testimonialSchema.pre("save", function (next) {
+testimonialSchema.pre("save", function () {
   if (!this.slug && this.businessName) {
     const baseSlug = `${this.businessName} success story`;
     this.slug = slugify(baseSlug, { lower: true, strict: true }) + "-" + Math.floor(Math.random() * 10000);
   }
-  next();
 });
 
 // Text index for search

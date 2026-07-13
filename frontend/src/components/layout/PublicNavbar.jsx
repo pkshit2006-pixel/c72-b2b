@@ -58,7 +58,7 @@ export default function PublicNavbar() {
             <NotificationDrawer />
           </div>
           <Link
-            to="/admin"
+            to="/admin/commandcentre"
             onClick={() => isMobile && setIsMobileMenuOpen(false)}
             className={isMobile 
               ? "text-[#1DB887] font-medium" 

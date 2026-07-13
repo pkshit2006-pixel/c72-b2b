@@ -10,6 +10,13 @@ export const getServiceById = async (id) => {
   return res.json();
 };
 
+export const getAllAdminServices = async (token) => {
+  const res = await fetch(`${BASE_URL}/admin/list?limit=1000`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  return res.json();
+};
+
 export const createService = async (data, token) => {
   const res = await fetch(BASE_URL, {
     method: "POST",
@@ -20,7 +27,9 @@ export const createService = async (data, token) => {
     body: JSON.stringify(data),
   });
 
-  return res.json();
+  const dataJson = await res.json();
+  if (!res.ok) throw new Error(dataJson.message || 'Failed to create service');
+  return dataJson;
 };
 
 export const updateService = async (id, data, token) => {
@@ -33,7 +42,9 @@ export const updateService = async (id, data, token) => {
     body: JSON.stringify(data),
   });
 
-  return res.json();
+  const dataJson = await res.json();
+  if (!res.ok) throw new Error(dataJson.message || 'Failed to update service');
+  return dataJson;
 };
 
 export const deleteService = async (id, token) => {
