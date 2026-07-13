@@ -49,3 +49,9 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+
+.env
+.env.*
+frontend/.env
+backend/.env
