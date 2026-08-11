@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../i18n";
 import { useAuth } from "../context/AuthContext";
@@ -15,14 +15,32 @@ export default function SignInSignUp() {
     password: "",
     phone: "",
   });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [signupSuccess, setSignupSuccess] = useState(false);
+
+  // Auto-dismiss signup success banner after 5 seconds
+  useEffect(() => {
+    if (signupSuccess) {
+      const timer = setTimeout(() => setSignupSuccess(false), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [signupSuccess]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    setError("");
   };
 
   // LOGIN
   const handleSignIn = async (e) => {
     e.preventDefault();
+    // Client-side validation
+    if (!form.email) { setError(t("forgotPassword.emailRequired")); return; }
+    if (!/\S+@\S+\.\S+/.test(form.email)) { setError(t("forgotPassword.invalidEmail")); return; }
+    if (!form.password) { setError("Password is required"); return; }
+    setError("");
+    setLoading(true);
     try {
       const user = await login(form.email, form.password);
       if (user.role === "admin") {
@@ -31,19 +49,30 @@ export default function SignInSignUp() {
         navigate("/user-dashboard");
       }
     } catch (err) {
-      alert(err.response?.data?.message || "Login failed");
+      setError(err.response?.data?.message || err.message || "Login failed");
+    } finally {
+      setLoading(false);
     }
   };
 
   // SIGNUP
   const handleSignUp = async (e) => {
     e.preventDefault();
+    if (!form.name) { setError("Name is required"); return; }
+    if (!form.email) { setError(t("forgotPassword.emailRequired")); return; }
+    if (!/\S+@\S+\.\S+/.test(form.email)) { setError(t("forgotPassword.invalidEmail")); return; }
+    if (!form.phone) { setError("Phone number is required"); return; }
+    if (!form.password) { setError("Password is required"); return; }
+    setError("");
+    setLoading(true);
     try {
       await signup(form);
-      alert(t("auth.signupSuccess"));
+      setSignupSuccess(true);
       setIsLogin(true);
     } catch (err) {
-      alert(err.response?.data?.message || "Signup failed");
+      setError(err.response?.data?.message || err.message || "Signup failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -136,6 +165,17 @@ export default function SignInSignUp() {
                 </div>
               </div>
 
+              {/* Signup Success Banner */}
+              {signupSuccess && (
+                <div className="flex items-center gap-2 p-4 bg-[#E1F5EE] border border-[#1DB887]/30 rounded-lg mb-4 animate-in fade-in duration-300">
+                  <span className="material-symbols-outlined text-[#1DB887]">check_circle</span>
+                  <div>
+                    <p className="text-sm font-semibold text-[#0F6E56] font-['Inter']">Account created!</p>
+                    <p className="text-xs text-[#0F6E56] font-['Inter']">Check your email to verify your account before signing in.</p>
+                  </div>
+                </div>
+              )}
+
               {/* Title */}
               <div className="mb-6">
                 <h2 className="text-3xl font-bold text-primary mb-2">
@@ -191,11 +231,43 @@ export default function SignInSignUp() {
                   className="w-full h-12 px-4 rounded-lg bg-surface-container-lowest"
                 />
 
+                {/* Forgot password link (Sign In only) */}
+                {isLogin && (
+                  <div className="flex justify-end -mt-2 mb-1">
+                    <button
+                      type="button"
+                      onClick={() => navigate('/forgot-password')}
+                      className="text-sm text-[#1DB887] hover:underline font-medium font-['Inter']"
+                    >
+                      {t("forgotPassword.linkLabel")}
+                    </button>
+                  </div>
+                )}
+
+                {/* Error message */}
+                {error && (
+                  <div className="flex items-center gap-2 p-3 bg-[#FEE2E2] border border-[#E24B4A]/20 rounded-lg">
+                    <span className="material-symbols-outlined text-[#E24B4A] text-base">error</span>
+                    <p className="text-sm text-[#E24B4A] font-['Inter']">{error}</p>
+                  </div>
+                )}
+
+                {/* Submit button with loading state */}
                 <button
                   type="submit"
-                  className="w-full py-3 bg-secondary text-white font-bold rounded-xl"
+                  disabled={loading}
+                  className={`w-full py-3.5 rounded-xl font-bold text-base font-['Bricolage_Grotesque'] text-white transition-all
+                    ${loading ? 'bg-[#17A077] cursor-not-allowed' : 'bg-secondary hover:bg-[#17A077] hover:-translate-y-0.5'}`}
                 >
-                  {isLogin ? t("auth.signInButton") : t("auth.signUpButton")}
+                  {loading ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                      </svg>
+                      {isLogin ? 'Signing In...' : 'Creating Account...'}
+                    </span>
+                  ) : (isLogin ? t("auth.signInButton") : t("auth.signUpButton"))}
                 </button>
               </form>
 
@@ -205,7 +277,7 @@ export default function SignInSignUp() {
                   ? t("auth.noAccount")
                   : t("auth.haveAccount")}
                 <button
-                  onClick={() => setIsLogin(!isLogin)}
+                  onClick={() => { setIsLogin(!isLogin); setError(""); setSignupSuccess(false); }}
                   className="ml-1 text-primary font-bold"
                 >
                   {isLogin ? t("auth.createAccountLink") : t("auth.loginLink")}

@@ -19,6 +19,8 @@ import SuccessStories from "./pages/SuccessStories";
 import SuccessStoryDetail from "./pages/SuccessStoryDetail";
 import HowItWorks from "./pages/HowItWorks";
 import About from "./pages/About";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 // Command Centre
 import CommandCentreLayout from "./components/layout/CommandCentreLayout";
@@ -46,6 +48,8 @@ function App() {
           {/* GUEST */}
           <Route path="/verify-email/:token" element={<GuestRoute><VerifyEmail /></GuestRoute>} />
           <Route path="/sign-in" element={<GuestRoute><SignInSignUp /></GuestRoute>} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
 
           {/* BUSINESS (PROTECTED) */}
           <Route path="/business-setup" element={<ProtectedRoute><BusinessSetupForm /></ProtectedRoute>} />

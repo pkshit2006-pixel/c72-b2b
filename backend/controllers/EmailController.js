@@ -3,6 +3,9 @@ const Campaign = require("../models/Campaign");
 const EmailLog = require("../models/EmailLog");
 const ActivityLog = require("../models/ActivityLog");
 const { dispatchCampaign } = require("../services/campaignService");
+const sendEmail = require("../utils/sendEmail");
+const User = require("../models/User");
+const Business = require("../models/Business");
 
 // Admin: Get all templates
 exports.getEmailTemplates = async (req, res, next) => {
@@ -114,6 +117,76 @@ exports.getEmailLogs = async (req, res, next) => {
       .limit(100); // Pagination in future
     res.json({ success: true, data: logs });
   } catch (err) {
+    next(err);
+  }
+};
+
+// ================= RAW EMAIL SENDING (Tab 4) =================
+
+exports.sendRawSingleEmail = async (req, res, next) => {
+  try {
+    const { to, subject, body } = req.body;
+    if (!to || !subject || !body) {
+      return res.status(400).json({ success: false, message: "Missing fields" });
+    }
+    
+    // Parse variables for single email if needed (assuming generic for now)
+    const finalBody = body.replace(/{{name}}/g, "User").replace(/{{email}}/g, to).replace(/{{business_name}}/g, "Business");
+    
+    await sendEmail(to, subject, finalBody);
+    
+    res.json({ success: true, message: "Direct email sent successfully" });
+  } catch (err) {
+    console.error("Single email error:", err);
+    next(err);
+  }
+};
+
+exports.sendRawBroadcastEmail = async (req, res, next) => {
+  try {
+    const { recipientType, subject, body } = req.body;
+    if (!recipientType || !subject || !body) {
+      return res.status(400).json({ success: false, message: "Missing fields" });
+    }
+
+    let recipients = [];
+    
+    if (recipientType === "all") {
+      const users = await User.find({}).select("email name").lean();
+      recipients = users.map(u => ({ email: u.email, name: u.name, business_name: "" }));
+    } else if (recipientType === "approved") {
+      const businesses = await Business.find({ verificationStatus: "approved", isDeleted: false })
+        .populate("userId", "email name").lean();
+      recipients = businesses.map(b => ({
+        email: b.userId?.email,
+        name: b.userId?.name,
+        business_name: b.businessName
+      })).filter(r => r.email);
+    } else {
+      return res.status(400).json({ success: false, message: "Invalid recipient type" });
+    }
+
+    let sent = 0;
+    let failed = 0;
+
+    for (const r of recipients) {
+      try {
+        const finalBody = body
+          .replace(/{{name}}/g, r.name || "")
+          .replace(/{{email}}/g, r.email || "")
+          .replace(/{{business_name}}/g, r.business_name || "");
+          
+        await sendEmail(r.email, subject, finalBody);
+        sent++;
+      } catch (err) {
+        console.error(`Failed to send to ${r.email}:`, err);
+        failed++;
+      }
+    }
+
+    res.json({ success: true, message: `Broadcast completed. Sent: ${sent}, Failed: ${failed}` });
+  } catch (err) {
+    console.error("Broadcast error:", err);
     next(err);
   }
 };

@@ -7,7 +7,9 @@ const {
   deleteEmailTemplate,
   sendEmailCampaign,
   getCampaigns,
-  getEmailLogs
+  getEmailLogs,
+  sendRawSingleEmail,
+  sendRawBroadcastEmail
 } = require("../controllers/EmailController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -27,6 +29,10 @@ router.route("/templates/:id")
 // Campaigns
 router.get("/campaigns", getCampaigns);
 router.post("/send", sendEmailCampaign);
+
+// Direct Sends (Raw)
+router.post("/direct-send", sendRawSingleEmail);
+router.post("/direct-broadcast", sendRawBroadcastEmail);
 
 // Logs
 router.get("/logs", getEmailLogs);

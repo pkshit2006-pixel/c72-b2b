@@ -350,5 +350,50 @@
     "isActive": "Is Active",
     "createButton": "Create Service",
     "updateButton": "Update Service"
+  },
+  "forgotPassword": {
+    "title": "Forgot Password?",
+    "subtitle": "No worries. Enter your email and we'll send you reset instructions.",
+    "emailLabel": "Email Address",
+    "emailPlaceholder": "Enter your registered email",
+    "submitBtn": "Send Reset Link",
+    "sending": "Sending...",
+    "successTitle": "Check Your Email",
+    "successBody": "We've sent a password reset link to your email. The link expires in 30 minutes.",
+    "didntReceive": "Didn't receive the email?",
+    "resendLink": "Resend the email",
+    "backToSignIn": "Back to Sign In",
+    "linkLabel": "Forgot password?",
+    "emailRequired": "Email is required",
+    "invalidEmail": "Enter a valid email address",
+    "error": "Something went wrong. Please try again."
+  },
+  "resetPassword": {
+    "title": "Set New Password",
+    "subtitle": "Your new password must be at least 8 characters.",
+    "newPasswordLabel": "New Password",
+    "confirmLabel": "Confirm Password",
+    "submitBtn": "Update Password",
+    "updating": "Updating...",
+    "successTitle": "Password Updated!",
+    "successBody": "Your password has been changed successfully. You can now sign in.",
+    "signInNow": "Sign In Now",
+    "expiredTitle": "Link Expired",
+    "expiredBody": "This link has expired or is invalid. Reset links are valid for 30 minutes.",
+    "requestNew": "Request New Link",
+    "noMatch": "Passwords do not match",
+    "tooShort": "Password must be at least 8 characters",
+    "strength": { "weak": "Weak", "fair": "Fair", "good": "Good", "strong": "Strong" }
+  },
+  "verifyEmail": {
+    "verifying": "Verifying your email...",
+    "verifyingSubtext": "Please wait while we confirm your email address.",
+    "successTitle": "Email Verified!",
+    "successBody": "Your email has been verified. You can now sign in.",
+    "redirecting": "Redirecting to sign in in",
+    "signInNow": "Sign In Now",
+    "failTitle": "Verification Failed",
+    "requestNew": "Request New Verification Email",
+    "backToSignIn": "Back to Sign In"
   }
 }
