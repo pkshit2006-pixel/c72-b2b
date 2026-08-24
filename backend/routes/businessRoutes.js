@@ -14,7 +14,7 @@ const {
   restoreBusiness,
   bulkApproveBusinesses,
   bulkDeleteBusinesses
-} = require("../controllers/BusinessController");
+} = require("../controllers/businessController");
 
 const { protect } = require("../middleware/authMiddleware");
 const { adminOnly } = require("../middleware/adminMiddleware");

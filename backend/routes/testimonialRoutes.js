@@ -9,7 +9,7 @@ const {
   deleteTestimonial,
   getPublicTestimonials,
   getHomepageTestimonials
-} = require("../controllers/TestimonialController");
+} = require("../controllers/testimonialController");
 
 const { protect } = require("../middleware/authMiddleware");
 const { adminOnly } = require("../middleware/adminMiddleware");
